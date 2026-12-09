@@ -116,6 +116,7 @@ request. If you fork it and ship something better, tell me; I would genuinely li
 - [**smart-planner**](https://github.com/engincanklmci/smart-planner) — multi-tenant booking platform with a WhatsApp booking bot
 - [**aura-daily-flow**](https://github.com/engincanklmci/aura-daily-flow) — local-first personal analytics dashboard
 - [**gitfit**](https://github.com/engincanklmci/gitfit) — a zero-dependency CLI that audits a GitHub profile
+- [**engincanklmci.github.io**](https://engincanklmci.github.io) — the bilingual portfolio this game is featured on
 
 ---
 
