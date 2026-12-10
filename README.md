@@ -8,9 +8,9 @@
 ![Language EN·TR](https://img.shields.io/badge/language-EN%20%C2%B7%20TR-f27d9f?style=flat-square)
 ![quality workflow](https://github.com/engincanklmci/cafe-rush/actions/workflows/quality.yml/badge.svg)
 
-Customers line up at the counter with an order. Tap the matching item before their patience
-ring runs out. Correct serves build a combo, wrong ones burn a life, and coins buy upgrades
-that change each run.
+Customers queue at the counter. Tap the matching item before their patience ring
+runs out. Correct serves build a combo; a wrong tap breaks it, a walk-out costs a
+life. Coins buy upgrades that change the run.
 
 ![Cafe Rush gameplay](docs/play.png)
 
