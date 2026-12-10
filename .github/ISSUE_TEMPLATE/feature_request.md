@@ -8,7 +8,7 @@ assignees: engincanklmci
 **The idea**
 One or two sentences. What would the player be able to do that they cannot now?
 
-**Why it fits a 60-second arcade game**
+**Why it fits a one-button arcade game**
 Cafe Rush is deliberately small. Explain how this stays inside a single shift,
 or what it would replace.
 

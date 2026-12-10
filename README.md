@@ -1,6 +1,6 @@
 # ☕ Cafe Rush
 
-**A 60-second cozy arcade game in one HTML file — no dependencies, no build, no network.**
+**A one-button cozy arcade game in one HTML file — no dependencies, no build, no network.**
 
 [![Play now](https://img.shields.io/badge/play-live%20demo-e8b04b?style=flat-square)](https://engincanklmci.github.io/cafe-rush/)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-7fb069?style=flat-square)
@@ -44,6 +44,9 @@ never makes a network request.
 ## 🎮 How it plays
 
 - **5 slots, 5 items.** Espresso, tea, croissant and cake from shift one; matcha joins on shift three.
+- **Shifts are counted in customers, not seconds.** A shift ends after `8 + shift` serves. Measured on a
+  flawless auto-play run the first four shifts last **16.5s / 17.9s / 19.2s / 18.5s**, so a shift is roughly
+  18 seconds and a minute of play lands you in shift four.
 - **Patience is a ring.** Each order bubble carries a countdown that turns green → amber → red.
 - **Three customer types.** Normal, **golden** (3× tip) and **rush** (1.8× pay, much less patience).
 - **Combo multiplier.** Consecutive correct serves raise it; a wrong tap resets it to x1.
@@ -160,9 +163,9 @@ request. If you fork it and ship something better, tell me; I would genuinely li
 <details>
 <summary><b>Türkçe — tam tanıtım</b></summary>
 
-**Cafe Rush** 60 saniyelik bir vardiya yönetme oyunu. Müşteriler sırayla tezgâhın önüne gelir ve bir ürün
-ister. Sabırları tükenmeden doğru ürüne dokunursan puan ve coin kazanırsın; yanlış dokunuş komboyu sıfırlar
-ve bir can götürür. Vardiya sonunda açılan dükkânda coinlerini geliştirmelere harcarsın — sabır, bahşiş,
+**Cafe Rush** tek tuşlu bir vardiya yönetme oyunu. Müşteriler sırayla tezgâhın önüne gelir ve bir ürün
+ister. Sabırları tükenmeden doğru ürüne dokunursan puan ve coin kazanırsın; yanlış dokunuş komboyu
+sıfırlar, canı ise sabrı tükenen müşteri götürür. Vardiya sonunda açılan dükkânda coinlerini geliştirmelere harcarsın — sabır, bahşiş,
 otomatik barista, ekstra can, yavaş çekim gibi.
 
 Oyunun tamamı tek bir `index.html` dosyasında: kütüphane yok, derleme adımı yok, internet isteği yok.
