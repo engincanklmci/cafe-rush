@@ -3,6 +3,16 @@
 All notable changes to this project are documented in this file.
 Sections follow Conventional Commit types; versions follow SemVer.
 
+## v1.1.3 — 2026-12-10
+
+Changes since `v1.1.2`.
+
+### Documentation
+
+* the title screen sells a one-button game, not a 60-second one — shifts are counted in customers, and the first four measured 16.5s / 17.9s / 19.2s / 18.5s (c9b41df)
+
+[Full changes](https://github.com/engincanklmci/cafe-rush/compare/v1.1.2...v1.1.3)
+
 ## v1.1.2 — 2026-12-10
 
 Changes since `v1.1.1`.
