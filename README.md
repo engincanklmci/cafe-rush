@@ -150,6 +150,8 @@ request. If you fork it and ship something better, tell me; I would genuinely li
 - [**smart-planner**](https://github.com/engincanklmci/smart-planner) — multi-tenant booking platform with a WhatsApp booking bot
 - [**aura-daily-flow**](https://github.com/engincanklmci/aura-daily-flow) — local-first personal analytics dashboard
 - [**gitfit**](https://github.com/engincanklmci/gitfit) — a zero-dependency CLI that audits a GitHub profile
+- [**readmefit**](https://github.com/engincanklmci/readmefit) — scores a README out of 100 and ranks the fixes
+- [**shiplog**](https://github.com/engincanklmci/shiplog) — turns a git log into a CHANGELOG you would ship
 - [**engincanklmci.github.io**](https://engincanklmci.github.io) — the bilingual portfolio this game is featured on
 
 ---
