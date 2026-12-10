@@ -31,7 +31,7 @@ There is no `npm install`, no bundler and no framework. The file is the product.
 
 ## 🎮 How it plays
 
-- **5 slots, 5 items.** Espresso, tea and croissant from shift one; cake and matcha unlock as the shifts go on.
+- **5 slots, 5 items.** Espresso, tea, croissant and cake from shift one; matcha joins on shift three.
 - **Patience is a ring.** Each order bubble carries a countdown that turns green → amber → red.
 - **Three customer types.** Normal, **golden** (3× tip) and **rush** (1.8× pay, much less patience).
 - **Combo multiplier.** Consecutive correct serves raise it; a wrong tap resets it to x1.
@@ -65,6 +65,14 @@ bottom: `language`, `audio`, `helpers`, `customers`, `flow`, `drawing`, `overlay
 cv.height / H, 0, 0)` maps logical units onto whatever the element actually is, so the art is authored once
 and scaled to any display. The stage keeps a strict 16:9 box and is measured by the browser, not the code.
 
+**The room is painted once.** Wall, shelving, menu board, hanging plants and counter planks go into an
+offscreen canvas at boot; every frame blits that layer and only redraws what moves — lamp glow, steam,
+dust, customers, trays, particles. A hundred static shapes cost one `drawImage`.
+
+**Cast, not sprites.** Each customer carries a numeric seed; a small hash of it decides skin, hair, shirt,
+glasses, hat and height. The queue looks different every run and stays stable while a customer is on screen,
+without a single image file.
+
 **Layout.** The HTML overlay lives inside a CSS **container** (`container-type: size`), so every font size,
 padding and card margin is expressed in `cqh` / `cqw`. Two container queries shrink the menu and shop cards
 on short stages — the text scales with the *game area*, not the browser window, which is why the same file
@@ -94,7 +102,7 @@ telemetry, no requests after the file loads.
 
 ```
 cafe-rush/
-├── index.html        the entire game (markup + CSS + JS, ~680 lines)
+├── index.html        the entire game (markup + CSS + JS, ~1,070 lines)
 ├── docs/             screenshots used by this README
 ├── .github/FUNDING.yml
 └── LICENSE           MIT
