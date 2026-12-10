@@ -3,6 +3,16 @@
 All notable changes to this project are documented in this file.
 Sections follow Conventional Commit types; versions follow SemVer.
 
+## v1.1.1 — 2026-12-10
+
+Changes since `v1.1.0`.
+
+### Documentation
+
+* a wrong tap breaks the combo, it does not cost a life (214a5a6)
+
+[Full changes](https://github.com/engincanklmci/cafe-rush/compare/v1.1.0...v1.1.1)
+
 ## v1.1.0 — 2026-12-10
 
 Changes since `v1.0.0`.
