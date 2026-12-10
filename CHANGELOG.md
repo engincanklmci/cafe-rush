@@ -3,6 +3,17 @@
 All notable changes to this project are documented in this file.
 Sections follow Conventional Commit types; versions follow SemVer.
 
+## v1.1.2 — 2026-12-10
+
+Changes since `v1.1.1`.
+
+### Added
+
+* studio identity on the title screen (Upstate Interactive wordmark, solo-developer note, credits line)
+* `meta[name=author]` set to the studio
+
+[Full changes](https://github.com/engincanklmci/cafe-rush/compare/v1.1.1...v1.1.2)
+
 ## v1.1.1 — 2026-12-10
 
 Changes since `v1.1.0`.

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Cafe Rush — a 60-second cozy arcade game about serving coffee before patience runs out. Zero dependencies, plays in any browser.">
+<meta name="author" content="Upstate Interactive">
 <meta name="theme-color" content="#2b1d16">
 <title>Cafe Rush — cozy arcade</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b1d16'/%3E%3Cpath d='M7 12h14v7a7 7 0 0 1-7 7 7 7 0 0 1-7-7z' fill='%23e8b04b'/%3E%3Cpath d='M21 14h3a3 3 0 0 1 0 6h-3' stroke='%23e8b04b' stroke-width='2' fill='none'/%3E%3C/svg%3E">
@@ -151,7 +152,9 @@ const L = {
     controls:'Controls', keysRow:'P pause · M mute · Space slow-mo', best:'Best',
     allTime:'{n} served all-time', start:'Start shift', highScores:'High scores',
     motionFull:'Motion: full', motionReduced:'Motion: reduced', how:'How to play',
-    madeBy:'made by engincanklmci · source on GitHub',
+    madeBy:'one person, one coffee · source on GitHub',
+    studio:'UPSTATE INTERACTIVE',
+    credits:'design, code & art by one person · AI tooling helped with boilerplate and test passes',
     hint:'tap a drink to serve the matching customer · 1-5 keys work too',
     shiftCleared:'Shift {n} cleared', clockIn:'Clock in for shift {n}', needCoins:'need 🪙 {n}', level:'Lv',
     bannerShift:'SHIFT {n}', bannerSub:'the queue is getting longer', lastCall:'Last call', newBest:'New personal best',
@@ -168,7 +171,9 @@ const L = {
     controls:'Kontroller', keysRow:'P duraklat · M sessiz · Space yavaşlat', best:'Rekor',
     allTime:'toplam {n} servis', start:'Vardiyaya başla', highScores:'Rekorlar',
     motionFull:'Hareket: tam', motionReduced:'Hareket: az', how:'Nasıl oynanır',
-    madeBy:'engincanklmci yaptı · kaynak GitHub\'da',
+    madeBy:'tek kişi, bir kahve · kaynak GitHub\'da',
+    studio:'UPSTATE INTERACTIVE',
+    credits:'tasarım, kod ve görseller tek kişiden · yapay zekâ araçları tekrarlı kod ve test turunda yardım etti',
     hint:'doğru müşteriyi servis etmek için bir içeceğe dokun · 1-5 tuşları da çalışır',
     shiftCleared:'{n}. vardiya bitti', clockIn:'{n}. vardiyaya geç', needCoins:'gerekli 🪙 {n}', level:'sv',
     bannerShift:'VARDİYA {n}', bannerSub:'sıra gitgide uzuyor', lastCall:'Son çağrı', newBest:'Yeni rekorun',
@@ -918,7 +923,9 @@ function showMenu(){
     ${best ? `<button class="btn ghost" data-act="scores">${t('highScores')}</button>` : ''}
     <button class="btn ghost" data-act="help">${t('how')}</button>
     <button class="btn ghost" data-act="reduced">${S.reduced ? t('motionReduced') : t('motionFull')}</button></div>
-    <p class="sub" style="margin-top:1.4em">${t('madeBy')}</p>`);
+    <p style="margin-top:1.5em;letter-spacing:.24em;font-size:.7em;opacity:.55;text-transform:uppercase">${t('studio')}</p>
+    <p class="sub">${t('madeBy')}</p>
+    <p class="sub" style="opacity:.6;font-size:.82em">${t('credits')}</p>`);
 }
 function showShop(){
   const offers = [];
