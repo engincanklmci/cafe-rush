@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+Sections follow Conventional Commit types; versions follow SemVer.
+
+## v1.1.0 — 2026-12-10
+
+Changes since `v1.0.0`.
+
+### Documentation
+
+* badge the quality workflow that audits this repo (f961918)
+* link readmefit and shiplog from related work (6f6ef67)
+* pasteable quick start, saved-data section, tighter intro (readmefit 81 to 100) (68815fc)
+
+### CI
+
+* audit this repo with its own tooling (6f6746f)
+
+### Other
+
+* Paint the room, vary the cast, and let the shop breathe (95f24fe)
+* Link the bilingual portfolio from related work (5cc2241)
+
+[Full changes](https://github.com/engincanklmci/cafe-rush/compare/v1.0.0...v1.1.0)
