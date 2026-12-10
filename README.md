@@ -1,15 +1,15 @@
 # ☕ Cafe Rush
 
-**A 60-second cozy arcade game in one HTML file. Zero dependencies, zero build step, zero network calls.**
+**A 60-second cozy arcade game in one HTML file — no dependencies, no build, no network.**
 
 [![Play now](https://img.shields.io/badge/play-live%20demo-e8b04b?style=flat-square)](https://engincanklmci.github.io/cafe-rush/)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-7fb069?style=flat-square)
 ![License MIT](https://img.shields.io/badge/license-MIT-4a6b8a?style=flat-square)
 ![Language EN·TR](https://img.shields.io/badge/language-EN%20%C2%B7%20TR-f27d9f?style=flat-square)
 
-Customers slide up to the counter holding an order. Tap the matching item before their patience ring runs
-out. Correct orders build a combo, wrong ones burn a life. Between shifts you spend coins on upgrades that
-genuinely change how the next run plays.
+Customers line up at the counter with an order. Tap the matching item before their patience
+ring runs out. Correct serves build a combo, wrong ones burn a life, and coins buy upgrades
+that change each run.
 
 ![Cafe Rush gameplay](docs/play.png)
 
@@ -19,15 +19,26 @@ genuinely change how the next run plays.
 
 ---
 
-## ▶ Play it
+## ▶ Quick start
 
-| Way | What to do |
-| --- | --- |
-| **Online** | <https://engincanklmci.github.io/cafe-rush/> |
-| **Locally** | Download `index.html`, double-click it. That is the whole install. |
-| **Served** | `python3 -m http.server 8000` → <http://127.0.0.1:8000> |
+There is no `npm install`, no bundler and no framework. The file is the product. Play it in
+a browser at <https://engincanklmci.github.io/cafe-rush/>, or run it off your own disk:
 
-There is no `npm install`, no bundler and no framework. The file is the product.
+```bash
+curl -O https://raw.githubusercontent.com/engincanklmci/cafe-rush/main/index.html
+open index.html
+```
+
+Clone the repo instead if you want the screenshots and the MIT licence next to it:
+
+```bash
+git clone https://github.com/engincanklmci/cafe-rush.git
+cd cafe-rush
+python3 -m http.server 8000
+```
+
+Then open <http://127.0.0.1:8000>. Double-clicking `index.html` works just as well — the game
+never makes a network request.
 
 ## 🎮 How it plays
 
@@ -89,6 +100,21 @@ calm version when *Motion: reduced* is on (also set automatically from `prefers-
 **State and persistence.** One `S` object holds the run; `localStorage` holds best score, top eight runs,
 all-time served, language, mute and motion preference. Nothing leaves the device — no analytics, no
 telemetry, no requests after the file loads.
+
+## ⚙ Settings & saved data
+
+There is no account and no server. Everything you toggle lives in one `localStorage` key,
+`cafe-rush-v1`:
+
+| Field | Written by | Note |
+| --- | --- | --- |
+| `lang` | the **EN / TR** button | swaps the whole interface, not just labels |
+| `muted` | <kbd>M</kbd> or 🔊 | muting stops the sequencer, not only the gain |
+| `reduced` | the **Motion** button | `null` means "follow `prefers-reduced-motion`" |
+| `best`, `scores` | every finished run | top eight by score, each with the shift you reached |
+| `totalServed` | every correct serve | lifetime customers across all runs |
+
+Clearing the site's storage resets the game completely — nothing is mirrored anywhere else.
 
 ## ♿ Accessibility notes
 
