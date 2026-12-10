@@ -6,6 +6,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-0-7fb069?style=flat-square)
 ![License MIT](https://img.shields.io/badge/license-MIT-4a6b8a?style=flat-square)
 ![Language EN·TR](https://img.shields.io/badge/language-EN%20%C2%B7%20TR-f27d9f?style=flat-square)
+![quality workflow](https://github.com/engincanklmci/cafe-rush/actions/workflows/quality.yml/badge.svg)
 
 Customers line up at the counter with an order. Tap the matching item before their patience
 ring runs out. Correct serves build a combo, wrong ones burn a life, and coins buy upgrades
