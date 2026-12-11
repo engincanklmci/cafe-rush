@@ -84,9 +84,29 @@ const VIEWPORTS = [
     }
     return false;
   };
+  /* A synthetic element.click() carries no user activation, so the browser keeps the audio
+     clock locked. Dispatching real mouse events is the only way to test the unlock path. */
+  const tap = async sel => {
+    const at = await ev(`(function(){var b=document.querySelector('${sel}'); if(!b) return null;
+      var k=b.getBoundingClientRect(); return JSON.stringify([Math.round(k.x+k.width/2), Math.round(k.y+k.height/2)]);})()`);
+    if (!at) return false;
+    const [x, y] = JSON.parse(at);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1, buttons: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+    return true;
+  };
 
   await send('Page.enable');
   await send('Runtime.enable');
+
+  /* A touch device that hands back a 36px target is a defective build, and only the
+     number catches it: the pixels look fine at every zoom. */
+  const assertTap = (where, tag, json) => {
+    const g = JSON.parse(json || '{}');
+    if (g.coarse && g.smallestTap < 44) errors.push(`TAP ${where} ${tag}: ${g.smallestTap}px < 44`);
+    if (g.coarse && g.primaryH >= 0 && g.primaryH < 44) errors.push(`PRIMARY ${where} ${tag}: ${g.primaryH}px < 44`);
+  };
 
   const GEOM = `(function(){
     var cv=document.getElementById('game').getBoundingClientRect();
@@ -94,10 +114,15 @@ const VIEWPORTS = [
     var btn=[].slice.call(document.querySelectorAll('.tbtn')).map(function(b){var r=b.getBoundingClientRect();return Math.round(Math.min(r.width,r.height));});
     var card=document.getElementById('card').getBoundingClientRect();
     return JSON.stringify({
+      coarse: matchMedia('(pointer:coarse)').matches,
       overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       hudOverlapsField: !(hd.bottom<=cv.top+1 || hd.top>=cv.bottom-1 || hd.right<=cv.left+1 || hd.left>=cv.right-1),
       field: [Math.round(cv.width), Math.round(cv.height)],
       smallestTap: btn.length?Math.min.apply(null,btn):0,
+      /* The card's primary action is the one thing a player must be able to hit on a
+         phone, and it lives in HTML rather than on the canvas. */
+      primaryH: (function(){ var b=[].slice.call(document.querySelectorAll('.btn')).map(function(x){return x.getBoundingClientRect().height;}).filter(function(h){return h>0;});
+        return b.length?Math.min.apply(null,b.map(Math.round)):-1; })(),
       cardBeyond: Math.round(card.bottom - innerHeight),
       /* The portrait column is HUD + room + hint. If that stack is taller than the
          viewport the hint falls off-screen, and only this number shows it. */
@@ -207,7 +232,12 @@ const VIEWPORTS = [
   const only = process.env.ONLY ? process.env.ONLY.split(',').map(s => s.trim()).filter(Boolean) : null;
   for (const [name, w, h, dpr] of VIEWPORTS) {
     if (only && !only.includes(name)) continue;
-    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile: dpr > 1 });
+    const mobile = dpr > 1;
+    /* Without real touch emulation the page keeps a fine pointer, so every
+       (pointer:coarse) rule is skipped and the 44px tap floor reads as 36px here
+       even though the device would honour it. Emulate the finger, then measure. */
+    await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 });
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile });
     await send('Page.navigate', { url: 'file://' + path.resolve(__dirname, '..', 'index.html') });
     await sleep(1400);
 
@@ -229,8 +259,9 @@ const VIEWPORTS = [
     await shot('menu');
     const g1 = await ev(GEOM);
     console.log(name, 'menu', g1);
+    assertTap(name, 'menu', g1);
 
-    await ev(`(function(){ var b=document.querySelector('[data-act="start"]'); if(b) b.click(); })()`);
+    if (!await tap('[data-act="start"]')) errors.push('START: button not found');
     await sleep(2600);
     await ev(`(function(){
       if (S.mode !== 'play') return;
@@ -252,6 +283,7 @@ const VIEWPORTS = [
     const g2 = await ev(GEOM);
     const st = await ev(`JSON.stringify({mode:S.mode,ts:Math.round(TS*100)/100,n:S.customers.length})`);
     console.log(name, 'play', g2, st);
+    assertTap(name, 'play', g2);
 
     /* Re-arm the shift announcement: it lives 1.8 s, so the play shot above is always
        taken after it has faded. It has to be seen over a full queue to prove it no
@@ -306,6 +338,48 @@ const VIEWPORTS = [
     if (!(resA.score > res.score)) console.log('  !! SERVE zinciri skoru artirmadi', before);
     if (resA.combo !== 18) console.log('  !! combo 18 olmali, ' + resA.combo + '');
     if (resA.tier !== 3 || !resA.chipShown) console.log('  !! tier çipi devrede degil');
+
+    /* The audio graph is the half of the polish no screenshot can show, so it gets the
+       same treatment: fire every cue and prove the clock and the pad actually run. */
+    if (name === 'desktop') {
+      /* The unlock listener is capture-phase on pointerdown, so a bare click on a button
+         never reaches it. Press somewhere neutral first, the way a player does. */
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 4, y: 4, button: 'left', clickCount: 1, buttons: 1 });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 4, y: 4, button: 'left', clickCount: 1 });
+      await sleep(200);
+      const v0 = await ev('voiceCount');
+      await ev(`(function(){ music(true);
+        ['click','serve','coin','bad','leave','wave','buy','over'].forEach(function(k){ sfx[k](3); });
+        tierSound(3); })()`);
+      const t0 = await ev('Math.round(AC.currentTime * 1000) / 1000');
+      await sleep(500);
+      const v1 = await ev('voiceCount');
+      /* The README promises muting stops the sequencer, not just the gain. */
+      await ev("S.muted = true; applyMuteGain(); music(true); sfx.serve(4); sfx.coin();");
+      await sleep(300);
+      const aud = await ev(`JSON.stringify({ state: AC && AC.state, clock: Math.round((AC.currentTime - ${t0}) * 100) / 100,
+        pad: !!padNodes, verb: !!verbIn, cues: ${v1} - ${v0}, afterMute: voiceCount - ${v1}, timer: !!musicTimer })`);
+      console.log('audio', aud);
+      const r = JSON.parse(aud || '{}');
+      if (r.state !== 'running' || !(r.clock > 0.2) || !r.pad || !r.verb || !(r.cues >= 12)) errors.push('AUDIO: ' + aud);
+      if (r.afterMute !== 0) errors.push('MUTE: ' + aud);
+      await ev('S.muted = false; applyMuteGain();');
+
+      /* The overlay used to swap to Turkish while the HUD kept its English labels —
+         exactly the half-translation that reads as generated. Rename everything, then
+         prove no chrome string survived the switch. */
+      const HUD = `[ui.kScore.textContent,ui.kTips.textContent,ui.kShift.textContent,ui.help.textContent,ui.mute.textContent,ui.pause.textContent]`;
+      const en = await ev('JSON.stringify(' + HUD + ')');
+      await ev(`(function(){ lang = 'tr'; applyLang();
+        S.combo = 18; S.tier = tierFor(18); S.tierHold = 2; setTierLabel(); })()`);
+      const tr = await ev(`JSON.stringify({ hud: ${'${'}0}, tier: document.getElementById('hTier').textContent })`.replace('${0}', HUD));
+      console.log('lang en=' + en + ' tr=' + tr);
+      const ea = JSON.parse(en || '[]'), ta = JSON.parse(tr || '{}');
+      if (!ea.length || ea.join() === (ta.hud || []).join()) errors.push('LANG: HUD unchanged in TR');
+      if (ta.tier !== 'YOĞUN SAAT') errors.push('LANG: tier chip not localised -> ' + ta.tier);
+      await ev(`(function(){ S.combo = 0; S.tier = 0; S.tierHold = 0; setTierLabel();
+        lang = 'en'; applyLang(); })()`);
+    }
   }
 
   console.log('HATALAR:', errors.length ? errors.join('\n  ') : 'yok');

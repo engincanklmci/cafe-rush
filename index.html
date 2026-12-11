@@ -152,13 +152,13 @@
   <canvas id="game" width="960" height="540"></canvas>
   <div class="hud">
     <div class="stats">
-      <div class="chip"><span class="k">Rush</span><b id="hScore">0</b></div>
-      <div class="chip"><span class="k">Tips</span><b id="hCoins">0</b></div>
+      <div class="chip"><span class="k" id="kScore">Score</span><b id="hScore">0</b></div>
+      <div class="chip"><span class="k" id="kTips">Tips</span><b id="hCoins">0</b></div>
       <div class="chip combo" id="hCombo">x1</div>
       <div class="chip tier" id="hTier" hidden></div>
     </div>
     <div class="side">
-      <div class="chip"><span class="k">Shift</span><b id="hWave">1</b></div>
+      <div class="chip"><span class="k" id="kShift">Shift</span><b id="hWave">1</b></div>
       <div class="chip lives" id="hLives"></div>
       <button class="tbtn" id="bLang" title="Language">EN</button>
       <button class="tbtn" id="bHelp" title="How to play">Help</button>
@@ -193,13 +193,15 @@ const ui = {
   mute: document.getElementById('bMute'), pause: document.getElementById('bPause'),
   tier: document.getElementById('hTier'),
   lang: document.getElementById('bLang'), help: document.getElementById('bHelp'),
+  kScore: document.getElementById('kScore'), kTips: document.getElementById('kTips'),
+  kShift: document.getElementById('kShift'),
 };
 
 /* HUD labels are written, not pasted: the emoji set was the single loudest
    "generated filler" tell, and hearts drawn as glyphs break on some Android
    webviews. Dots and words survive everywhere. */
 function setMutedLabel(){
-  ui.mute.textContent = S.muted ? 'Sound off' : 'Sound on';
+  ui.mute.textContent = t(S.muted ? 'soundOff' : 'soundOn');
   ui.mute.setAttribute('aria-pressed', String(!!S.muted));
 }
 function setLives(){
@@ -210,11 +212,11 @@ function setLives(){
     ui.lives.appendChild(d);
   }
 }
-function setPauseLabel(){ ui.pause.textContent = S.mode === 'pause' ? 'Resume' : 'Pause'; }
+function setPauseLabel(){ ui.pause.textContent = t(S.mode === 'pause' ? 'resume' : 'btnPause'); }
 function setTierLabel(){
   const on = S.tier > 0 && S.tierHold > 0;
   ui.tier.hidden = !on;
-  if (on) ui.tier.textContent = RUSH_TIERS[S.tier - 1].name;
+  if (on) ui.tier.textContent = tierName(RUSH_TIERS[S.tier - 1]);
 }
 function popTierChip(){
   if (S.reduced) return;
@@ -263,7 +265,6 @@ const store = {
 let save = Object.assign({ scores:[], best:0, totalServed:0, seen:false, muted:false, reduced:null, lang:'en' }, store.read());
 S.muted = !!save.muted;
 S.reduced = save.reduced === null ? matchMedia('(prefers-reduced-motion: reduce)').matches : !!save.reduced;
-setMutedLabel();
 
 /* ---------- language: every string lives here, EN + TR ---------- */
 const L = {
@@ -277,6 +278,8 @@ const L = {
     studio:'UPSTATE INTERACTIVE',
     credits:'design, code & art by one person · AI tooling helped with boilerplate and test passes',
     hint:'tap a drink to serve the matching customer · 1-5 keys work too',
+    kScore:'Score', kTips:'Tips', kShift:'Shift',
+    btnHelp:'Help', btnPause:'Pause', soundOn:'Sound on', soundOff:'Sound off',
     shiftCleared:'Shift {n} cleared', clockIn:'Clock in for shift {n}', needCoins:'needs {n} tips', level:'Lv',
     bannerShift:'SHIFT {n}', bannerSub:'the queue is getting longer', lastCall:'Last call', newBest:'New personal best',
     lblShift:'shift', lblServed:'served', lblCombo:'best combo', lblCoins:'coins banked', lblMissed:'walked out',
@@ -296,6 +299,8 @@ const L = {
     studio:'UPSTATE INTERACTIVE',
     credits:'tasarım, kod ve görseller tek kişiden · yapay zekâ araçları tekrarlı kod ve test turunda yardım etti',
     hint:'doğru müşteriyi servis etmek için bir içeceğe dokun · 1-5 tuşları da çalışır',
+    kScore:'Puan', kTips:'Bahşiş', kShift:'Vardiya',
+    btnHelp:'Yardım', btnPause:'Duraklat', soundOn:'Ses açık', soundOff:'Ses kapalı',
     shiftCleared:'{n}. vardiya bitti', clockIn:'{n}. vardiyaya geç', needCoins:'{n} bahşiş gerekli', level:'sv',
     bannerShift:'VARDİYA {n}', bannerSub:'sıra gitgide uzuyor', lastCall:'Son çağrı', newBest:'Yeni rekorun',
     lblShift:'vardiya', lblServed:'servis', lblCombo:'rekor kombo', lblCoins:'kazanılan coin', lblMissed:'kaçan müşteri',
@@ -315,6 +320,13 @@ function applyLang(){
   save.lang = lang; store.write(save);
   ui.lang.textContent = lang === 'tr' ? 'TR' : 'EN';
   ui.hint.textContent = t('hint');
+  /* The HUD used to stay English in a Turkish run, which is the kind of half-translation
+     that reads as generated. Score, tips, shift and the button row now come from L. */
+  ui.kScore.textContent = t('kScore');
+  ui.kTips.textContent = t('kTips');
+  ui.kShift.textContent = t('kShift');
+  ui.help.textContent = t('btnHelp');
+  setMutedLabel(); setPauseLabel();
   if (S.mode === 'menu') showMenu();
   else if (S.mode === 'shop') showShop();
   else if (S.mode === 'over') showOver();
@@ -331,28 +343,47 @@ let AC = null, bus = null, verbIn = null, master = null, musicTimer = null, padN
 var LEVEL = 0.6;
 
 function ac(){
-  if (!AC){
-    const C = window.AudioContext || window.webkitAudioContext;
-    if (!C) return null;
-    AC = new C();
-    master = AC.createGain(); master.gain.value = S.muted ? 0 : LEVEL;
-    const comp = AC.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 3.2;
-    comp.attack.value = 0.005; comp.release.value = 0.22;
-    bus = AC.createGain(); bus.gain.value = 1;
-    bus.connect(comp); comp.connect(master); master.connect(AC.destination);
-    try {
-      const conv = AC.createConvolver();
-      conv.buffer = impulse(1.5, 2.8, 0.26);
-      verbIn = AC.createGain(); verbIn.gain.value = 1;
-      const wet = AC.createGain(); wet.gain.value = 0.26;
-      const tilt = AC.createBiquadFilter(); tilt.type = 'lowpass'; tilt.frequency.value = 4800;
-      verbIn.connect(conv); conv.connect(tilt); tilt.connect(wet); wet.connect(bus);
-    } catch (e) { verbIn = null; }              /* no convolver: the cafe stays dry */
-  }
-  if (AC.state === 'suspended') AC.resume();
+  const a = ensure();
+  /* A locked clock is worse than silence. Everything scheduled while the context is
+     suspended sits on the same frozen sample and lands as one burst the moment a gesture
+     unlocks it, so a cue that arrives before the first tap is dropped instead. */
+  if (!a) return null;
+  if (a.state !== 'running'){ a.resume().catch(function(){}); return null; }
+  return a;
+}
+
+function ensure(){
+  if (AC) return AC;
+  const C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return null;
+  AC = new C();
+  master = AC.createGain(); master.gain.value = S.muted ? 0 : LEVEL;
+  const comp = AC.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 3.2;
+  comp.attack.value = 0.005; comp.release.value = 0.22;
+  bus = AC.createGain(); bus.gain.value = 1;
+  bus.connect(comp); comp.connect(master); master.connect(AC.destination);
+  try {
+    const conv = AC.createConvolver();
+    conv.buffer = impulse(1.5, 2.8, 0.26);
+    verbIn = AC.createGain(); verbIn.gain.value = 1;
+    const wet = AC.createGain(); wet.gain.value = 0.26;
+    const tilt = AC.createBiquadFilter(); tilt.type = 'lowpass'; tilt.frequency.value = 4800;
+    verbIn.connect(conv); conv.connect(tilt); tilt.connect(wet); wet.connect(bus);
+  } catch (e) { verbIn = null; }              /* no convolver: the cafe stays dry */
   return AC;
 }
+
+/* The browser only unlocks audio on a trusted gesture, and capture phase runs before the
+   button handlers, so the very first tap already has a running clock to schedule against. */
+function unlockAudio(){
+  const a = ensure(); if (!a || a.state === 'running') return;
+  a.resume().then(function(){
+    if (a.state === 'running' && S.mode === 'play' && !musicTimer) music(true);
+  }, function(){});
+}
+addEventListener('pointerdown', unlockAudio, { capture: true });
+addEventListener('keydown', unlockAudio, { capture: true });
 
 /* A 1.5 s room response from filtered noise: a counter-and-espresso-machine
    space, not a cathedral. The treble is dropped across the tail, which is what
@@ -484,22 +515,35 @@ function bell(freq){
   });
 }
 
-/* A streak crossing a rung: the steam wand opening plus a fifth that bends up,
-   so the reward is heard a beat before the eye finds the label. */
+/* A streak crossing a rung: the steam wand opening plus a stack that gains a voice with
+   every tier, so the fourth milestone is a different sound rather than the first one
+   turned up. The reward is heard a beat before the eye finds the label. */
 function tierSound(level){
   const a = ac(); if (!a || S.muted) return;
   const t = a.currentTime, dur = 0.7 + Math.min(level, 5) * 0.1;
   steam(dur, 0.05 + level * 0.008, 500, 7200);
-  [0, 7].forEach((semi, i) => {
+  const rungs = [0, 7, 12, 16, 19].slice(0, clamp(1 + level, 2, 5));
+  rungs.forEach((semi, i) => {
+    const at = t + i * 0.055;
     const o = a.createOscillator(), g = a.createGain();
     const f0 = 294 * Math.pow(2, (semi + 12) / 12);
-    o.type = 'sine'; o.frequency.setValueAtTime(f0, t);
-    o.frequency.exponentialRampToValueAtTime(f0 * 1.05, t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.05 - i * 0.014, t + dur * 0.8);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.12);
-    o.connect(g); out(g, i ? 0.24 : -0.24, 0.4); o.start(t); o.stop(t + dur + 0.2);
+    o.type = i ? 'sine' : 'triangle';
+    o.frequency.setValueAtTime(f0, at);
+    o.frequency.exponentialRampToValueAtTime(f0 * 1.05, at + dur);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.014, 0.052 - i * 0.011), at + dur * 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur + 0.12);
+    o.connect(g); out(g, i % 2 ? 0.26 : -0.26, 0.42); o.start(at); o.stop(at + dur + 0.2);
   });
+  if (level >= 3){                          /* the top rungs get a body note under them */
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(98, t);
+    o.frequency.exponentialRampToValueAtTime(87, t + dur * 1.4);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 1.4);
+    o.connect(g); out(g, 0, 0.3); o.start(t); o.stop(t + dur * 1.5);
+  }
 }
 
 const sfx = {
@@ -623,12 +667,13 @@ function comboMul(){ const speed = 1 + (S.lv.combo || 0) * 0.5; return 1 + Math.
 /* Flawless-streak milestones. The combo already multiplies the score, so it is
    the one number worth announcing; each rung is louder and warmer than the last. */
 const RUSH_TIERS = [
-  { at: 5,  name: 'STEADY HAND', col: '#7fb069' },
-  { at: 10, name: 'IN THE ZONE', col: '#e8b04b' },
-  { at: 18, name: 'RUSH HOUR',   col: '#e8b04b' },
-  { at: 28, name: 'NO SPILL',    col: '#f27d9f' },
-  { at: 40, name: 'GOLD BARISTA', col: '#f6e9d7' },
+  { at: 5,  name: 'STEADY HAND',  nameTr: 'SAĞLAM EL',    col: '#7fb069' },
+  { at: 10, name: 'IN THE ZONE',  nameTr: 'AKIŞTA',       col: '#e8b04b' },
+  { at: 18, name: 'RUSH HOUR',    nameTr: 'YOĞUN SAAT',   col: '#e8b04b' },
+  { at: 28, name: 'NO SPILL',     nameTr: 'TEMİZ SERVİS', col: '#f27d9f' },
+  { at: 40, name: 'GOLD BARISTA', nameTr: 'ALTIN BARİSTA', col: '#f6e9d7' },
 ];
+function tierName(T){ return (lang === 'tr' && T.nameTr) ? T.nameTr : T.name; }
 function tierFor(combo){ let t = 0; for (let i = 0; i < RUSH_TIERS.length; i++) if (combo >= RUSH_TIERS[i].at) t = i + 1; return t; }
 
 function float(text, x, y, color, size){ S.floats.push({ text, x, y, color: color || '#f6e9d7', size: size || 26, life: 1, vy: -46 }); }
@@ -698,7 +743,7 @@ function completeServe(c){
     S.flash = Math.min(1, 0.34 + nt * 0.07); S.shake = S.reduced ? 2 : 5 + nt * 1.8;
     S.parts.push({ x: c.x, y: c.y - 30, r: 26, life: 1, kind: 'ring', color: T.col });
     burst(c.x, c.y - 34, T.col, S.reduced ? 6 : 12 + nt * 5, 240);
-    float(T.name, c.x, c.y - 104, T.col, 24);
+    float(tierName(T), c.x, c.y - 104, T.col, 24);
     setTierLabel(); popTierChip();
     tierSound(nt);
   }
@@ -969,18 +1014,21 @@ function drawLight(){
 }
 
 function drawSign(){
+  /* Mid-shift the wordmark is scenery. The order bubbles live in the same band, so the
+     sign ducks rather than competing with the one thing the player is reading. */
+  const duck = S.mode === 'play' ? 0.4 : 1;
   const flick = S.reduced ? 1 : (Math.sin(S.t * 21) > 0.985 ? 0.55 : 1);
   const sy = PORTRAIT ? 118 : SHORT ? 106 : 74;
   const sw = PORTRAIT ? 32 : SHORT ? 25 : 30;
-  cx.save(); cx.textAlign = 'center'; cx.globalAlpha = flick;
+  cx.save(); cx.textAlign = 'center'; cx.globalAlpha = flick * duck;
   cx.shadowColor = 'rgba(232,176,75,.85)'; cx.shadowBlur = 26;
   cx.font = F(700, sw);
   cx.fillStyle = 'rgba(255,225,160,.92)'; cx.fillText('CAFE RUSH', W / 2, sy);
-  cx.shadowBlur = 10; cx.fillStyle = 'rgba(255,245,225,.95)'; cx.fillText('CAFE RUSH', W / 2, sy);
-  cx.shadowBlur = 0; cx.globalAlpha = 0.5 * flick;
+  cx.shadowBlur = 10 * duck; cx.fillStyle = 'rgba(255,245,225,.95)'; cx.fillText('CAFE RUSH', W / 2, sy);
+  cx.shadowBlur = 0; cx.globalAlpha = 0.5 * flick * duck;
   cx.strokeStyle = '#e8b04b'; cx.lineWidth = 2;
   cx.beginPath(); cx.moveTo(W / 2 - sw * 2.45, sy + sw * 0.33); cx.lineTo(W / 2 + sw * 2.45, sy + sw * 0.33); cx.stroke();
-  cx.globalAlpha = 0.4; cx.fillStyle = '#f6e9d7';
+  cx.globalAlpha = 0.4 * duck; cx.fillStyle = '#f6e9d7';
   cx.font = F(400, sw * 0.4); cx.fillText('— est. today —', W / 2, sy + sw * 0.87);
   cx.restore();
 }
@@ -1228,7 +1276,13 @@ function draw(){
   cx.save();
   if (S.shake > 0.4) cx.translate(rnd(-S.shake, S.shake) * 0.5, rnd(-S.shake, S.shake) * 0.5);
   drawScene();
+  /* A customer walks up from behind the bar, and the walk-in starts 90 units under the
+     counter line. Without a clip the last half-second of that entrance is painted on top
+     of the drink chips, which reads as a layering bug rather than a doorway. */
+  cx.save();
+  cx.beginPath(); cx.rect(0, 0, W, COUNTER_Y + 74); cx.clip();
   S.customers.forEach(drawCustomer);
+  cx.restore();
   /* bar lip in front of the customers so they read as standing behind the counter */
   cx.fillStyle = 'rgba(0,0,0,.30)'; cx.fillRect(0, COUNTER_Y + 38, W, 5);
   const lip = cx.createLinearGradient(0, COUNTER_Y + 43, 0, COUNTER_Y + 74);
