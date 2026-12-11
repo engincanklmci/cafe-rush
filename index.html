@@ -14,16 +14,41 @@
     --ink:#1a1008; --good:#7fb069; --bad:#e2574c;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;background:#14100c;overflow:hidden;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  html,body{margin:0;height:100%;background:#14100c;overflow:hidden;font-family:Georgia,"Times New Roman",serif}
   body{display:grid;place-items:center;color:var(--cream)}
   #wrap{position:relative;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));aspect-ratio:16/9;container-type:size;container-name:stage}
   canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:none;background:#1b120c;border-radius:clamp(0px,1.2vw,18px)}
-  .hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:clamp(5px,1.8cqh,18px);pointer-events:none;font-weight:800;letter-spacing:.02em}
-  .chip{background:rgba(20,12,8,.55);border:1px solid rgba(246,233,215,.14);backdrop-filter:blur(6px);border-radius:12px;padding:clamp(3px,1.6cqh,10px) clamp(7px,2.6cqh,16px);font-size:clamp(10px,3.4cqh,18px);line-height:1.15;display:flex;gap:.5em;align-items:center}
-  .chip b{font-size:1.25em}
-  .hint{position:absolute;left:50%;bottom:clamp(2px,.6cqh,10px);transform:translateX(-50%);font-size:clamp(8px,2.2cqh,13px);opacity:.5;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;white-space:nowrap}
-  .iconbtn{pointer-events:auto;cursor:pointer;font:inherit;color:inherit;background:rgba(20,12,8,.55);border:1px solid rgba(246,233,215,.14);border-radius:12px;padding:clamp(3px,1.6cqh,10px) clamp(6px,2.2cqh,13px);font-size:clamp(10px,3.2cqh,17px);font-weight:800}
-  .iconbtn:active{transform:scale(.94)}
+  .hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:.6em;
+       padding:calc(clamp(5px,1.8cqh,18px) + env(safe-area-inset-top,0px)) calc(clamp(5px,1.8cqh,18px) + env(safe-area-inset-right,0px));
+       pointer-events:none}
+  .stats,.side{display:flex;gap:.45em;align-items:center;flex-wrap:wrap}
+  .chip{background:rgba(20,12,8,.62);border:1px solid rgba(246,233,215,.14);backdrop-filter:blur(6px);
+        border-radius:10px;padding:clamp(3px,1.5cqh,9px) clamp(7px,2.4cqh,14px);display:flex;align-items:baseline;gap:.5em;
+        font-size:clamp(11px,3.4cqh,18px);line-height:1}
+  .chip .k{font-size:.6em;letter-spacing:.18em;text-transform:uppercase;opacity:.5;font-weight:400}
+  .chip b{font-weight:400;font-size:1.18em;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em}
+  .chip.combo{color:var(--amber);font-weight:400;font-size:clamp(12px,3.8cqh,20px);letter-spacing:.02em}
+  .chip.combo.hot{border-color:rgba(232,176,75,.42)}
+  .chip.tier{color:var(--amber);letter-spacing:.14em;text-transform:uppercase;font-size:clamp(10px,2.9cqh,14px);
+             border-color:rgba(232,176,75,.4);background:rgba(232,176,75,.1)}
+  .chip.tier[hidden]{display:none}
+  /* The rank badge needs to read as an award, not another counter: a faceted mark plus a
+     one-shot pop when the combo crosses the threshold. */
+  .chip.tier::before{content:'';flex:0 0 auto;align-self:center;width:.46em;height:.46em;border-radius:2px;
+                     background:var(--amber);transform:rotate(45deg);box-shadow:0 0 7px rgba(232,176,75,.65)}
+  @keyframes tierPop{0%{transform:scale(.84)}42%{transform:scale(1.13);box-shadow:0 0 20px rgba(232,176,75,.45)}
+                     100%{transform:scale(1);box-shadow:0 0 0 rgba(232,176,75,0)}}
+  .chip.tier.pop{animation:tierPop .52s cubic-bezier(.22,1.4,.36,1)}
+  .lives{gap:.34em;align-items:center}
+  .lives i{display:block;width:.62em;height:.62em;border-radius:50%;background:rgba(246,233,215,.2);
+           box-shadow:inset 0 0 0 1px rgba(246,233,215,.28)}
+  .lives i.on{background:var(--rose);box-shadow:0 0 8px rgba(242,125,159,.45)}
+  .hint{position:absolute;left:50%;bottom:calc(clamp(2px,.6cqh,10px) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:clamp(8px,2.2cqh,13px);opacity:.5;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;white-space:nowrap}
+  .tbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:clamp(10px,2.9cqh,15px);letter-spacing:.1em;text-transform:uppercase;
+        color:var(--cream);background:rgba(20,12,8,.62);border:1px solid rgba(246,233,215,.16);border-radius:10px;
+        padding:clamp(4px,1.5cqh,9px) clamp(8px,2.4cqh,14px);min-height:28px;transition:color .12s,border-color .12s,transform .08s}
+  .tbtn:hover{color:var(--amber);border-color:rgba(232,176,75,.5)}
+  .tbtn:active{transform:scale(.95)}
   #overlay{position:absolute;inset:0;display:none;place-items:center;padding:4%;background:radial-gradient(120% 90% at 50% 40%,rgba(27,18,12,.82),rgba(12,8,5,.95));backdrop-filter:blur(3px);text-align:center;overflow:auto}
   #overlay.on{display:grid}
   .card{width:min(680px,92%);margin:auto}
@@ -32,7 +57,7 @@
   h2{font-size:clamp(15px,6cqh,30px);margin:.2em 0 .6em}
   p{font-size:clamp(11px,3.7cqh,17px);line-height:1.55;opacity:.86;margin:.5em 0}
   .sub{opacity:.6;font-size:clamp(10px,3.2cqh,14px);letter-spacing:.06em;text-transform:uppercase}
-  .btn{cursor:pointer;font:inherit;font-weight:900;letter-spacing:.02em;color:var(--ink);background:linear-gradient(180deg,#f7c766,var(--amber));border:0;border-radius:14px;padding:clamp(7px,2.6cqh,16px) clamp(15px,5.2cqh,34px);font-size:clamp(13px,4.6cqh,22px);box-shadow:0 6px 0 #a97a26,0 12px 22px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
+  .btn{cursor:pointer;font:inherit;font-weight:700;letter-spacing:.02em;color:var(--ink);background:linear-gradient(180deg,#f7c766,var(--amber));border:0;border-radius:14px;padding:clamp(7px,2.6cqh,16px) clamp(15px,5.2cqh,34px);font-size:clamp(13px,4.6cqh,22px);box-shadow:0 6px 0 #a97a26,0 12px 22px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
   .btn:hover{transform:translateY(-1px)}
   .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a97a26,0 6px 14px rgba(0,0,0,.4)}
   .btn.ghost{background:transparent;color:var(--cream);border:1px solid rgba(246,233,215,.28);box-shadow:none}
@@ -42,13 +67,13 @@
   .opt:hover{transform:translateY(-2px);border-color:var(--amber);background:rgba(232,176,75,.12)}
   .opt.no{opacity:.4;cursor:not-allowed;transform:none}
   .opt h3{margin:0 0 .25em;font-size:clamp(12px,4cqh,18px)}
-  .opt .cost{color:var(--amber);font-weight:900;font-size:clamp(11px,3.6cqh,16px)}
+  .opt .cost{color:var(--amber);font-weight:700;font-size:clamp(11px,3.6cqh,16px)}
   .opt small{display:block;opacity:.7;font-size:clamp(10px,3cqh,13px);line-height:1.4;margin-top:.2em}
   table{margin:1em auto;border-collapse:collapse;font-size:clamp(11px,3.6cqh,16px)}
   td{padding:.3em .9em;opacity:.85}
-  td:first-child{text-align:right;font-weight:900;color:var(--amber)}
+  td:first-child{text-align:right;font-weight:700;color:var(--amber)}
   .keys{display:inline-flex;gap:.35em;align-items:center;opacity:.75;font-size:clamp(10px,3cqh,14px)}
-  kbd{background:rgba(246,233,215,.12);border:1px solid rgba(246,233,215,.22);border-bottom-width:2px;border-radius:6px;padding:.1em .45em;font:inherit;font-weight:800}
+  kbd{background:rgba(246,233,215,.12);border:1px solid rgba(246,233,215,.22);border-bottom-width:2px;border-radius:6px;padding:.1em .45em;font:inherit;font-weight:700}
   .split{display:flex;gap:1.4em;justify-content:center;flex-wrap:wrap;margin-top:.8em;text-align:left}
   .split div{min-width:130px}
   .dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.35em;vertical-align:-1px}
@@ -60,12 +85,65 @@
     .split{margin-top:.5em;gap:1.1em}
     .opt small{margin-top:.1em}
     table{margin:.6em auto}
+    /* A phone held sideways is still a thumb, and the HUD buttons are the only
+       controls on screen: they get the 44px floor even though the pointer is coarse. */
+    .tbtn{min-height:44px;padding:9px 12px;font-size:12px}
   }
-  @container stage (max-height:380px){
+  @container stage (max-height:400px){
     h2{margin:.1em 0 .35em}
     .grid{margin:.5em 0;gap:.4em}
     .opt{border-radius:11px;padding:clamp(6px,2.4cqh,10px)}
     .row{margin-top:.5em}
+    /* A sideways phone gives the card 390 pixels of height. Without this the menu
+       needs scrolling before the first run can even start. */
+    #overlay{padding:2% 4%}
+    h1{font-size:clamp(18px,8cqh,40px)}
+    .btn{padding:clamp(6px,2.2cqh,12px) clamp(13px,4.4cqh,26px);font-size:clamp(12px,4cqh,18px)}
+  }
+  /* Phone held upright: the room itself is rebuilt taller (900x1280 design space) so
+     the queue and the drink chips get real pixels instead of a 219px letterbox strip,
+     and the HUD moves out of the play field entirely. */
+  @media (orientation:portrait){
+    #wrap{width:100vw;height:100vh;aspect-ratio:auto;display:flex;flex-direction:column;justify-content:center}
+    /* The column has to fit: the HUD row and the hint line are subtracted from the
+       viewport before the room is scaled, or a short phone pushes the hint off-screen. */
+    canvas{width:min(100%, calc((100vh - 250px) * 900 / 1280));
+           width:min(100%, calc((100dvh - 250px) * 900 / 1280));height:auto;aspect-ratio:900/1280;
+           border-radius:0;order:2;margin:0 auto;
+           box-shadow:0 -1px 0 rgba(246,233,215,.07),0 1px 0 rgba(246,233,215,.07)}
+    .hud{position:static;flex-direction:column;align-items:stretch;gap:.5em;
+         padding:calc(12px + env(safe-area-inset-top,0px)) 12px 14px;order:1}
+    .stats,.side{justify-content:center}
+    .chip{font-size:clamp(12px,3.6vw,18px);flex:0 0 auto}
+    .hint{position:static;transform:none;order:3;margin-top:14px;white-space:normal;text-align:center;
+          padding:0 18px calc(14px + env(safe-area-inset-bottom,0px));font-size:clamp(9px,2.6vw,13px)}
+    .tbtn{min-height:44px;padding:10px 14px;font-size:13px}
+    .btn{min-height:48px}
+    #overlay{padding:5% 5%}
+    /* cqh units track the 16:9 stage, which in portrait is a short band: every
+       clamp has to be re-anchored to the viewport width or the card grows past
+       the phone and the first screen of the game needs scrolling. */
+    .card{width:min(560px,94%)}
+    h1{font-size:clamp(26px,9vw,52px)}
+    h2{font-size:clamp(16px,5.4vw,26px)}
+    p{font-size:clamp(12px,3.6vw,16px);margin:.4em 0;line-height:1.5}
+    .sub{font-size:clamp(10px,3vw,13px)}
+    .split{gap:1em;margin-top:.6em}
+    .row{margin-top:.8em;gap:.5em}
+    .btn{padding:12px 18px;font-size:clamp(13px,4vw,18px)}
+    .opt{padding:12px 14px}
+  }
+  @media (pointer:coarse){
+    .tbtn{min-height:44px;padding:10px 14px;font-size:13px}
+    .btn{min-height:48px}
+    .opt{min-height:56px}
+  }
+  @media (orientation:landscape) and (max-height:430px){
+    .chip{font-size:11px;padding:4px 9px}
+    /* Short enough to need a tight HUD, but a sideways phone is still touched with a
+       thumb, so the row is squeezed sideways rather than flattened to 34px. */
+    .tbtn{font-size:11px;padding:6px 12px;min-height:44px;min-width:44px}
+    .hint{font-size:9px}
   }
 </style>
 </head>
@@ -73,18 +151,19 @@
 <div id="wrap">
   <canvas id="game" width="960" height="540"></canvas>
   <div class="hud">
-    <div style="display:flex;gap:.5em;flex-wrap:wrap">
-      <div class="chip">⭐ <b id="hScore">0</b></div>
-      <div class="chip">🪙 <b id="hCoins">0</b></div>
-      <div class="chip" id="hCombo">x1</div>
+    <div class="stats">
+      <div class="chip"><span class="k">Rush</span><b id="hScore">0</b></div>
+      <div class="chip"><span class="k">Tips</span><b id="hCoins">0</b></div>
+      <div class="chip combo" id="hCombo">x1</div>
+      <div class="chip tier" id="hTier" hidden></div>
     </div>
-    <div style="display:flex;gap:.5em;align-items:center">
-      <div class="chip">☕ <b id="hWave">1</b></div>
-      <div class="chip" id="hLives">♥♥♥</div>
-      <button class="iconbtn" id="bLang" title="Language">EN</button>
-      <button class="iconbtn" id="bHelp" title="How to play">?</button>
-      <button class="iconbtn" id="bMute" title="Mute (M)">🔊</button>
-      <button class="iconbtn" id="bPause" title="Pause (P)">⏸</button>
+    <div class="side">
+      <div class="chip"><span class="k">Shift</span><b id="hWave">1</b></div>
+      <div class="chip lives" id="hLives"></div>
+      <button class="tbtn" id="bLang" title="Language">EN</button>
+      <button class="tbtn" id="bHelp" title="How to play">Help</button>
+      <button class="tbtn" id="bMute" title="Mute (M)">Sound on</button>
+      <button class="tbtn" id="bPause" title="Pause (P)">Pause</button>
     </div>
   </div>
   <div class="hint" id="hint">tap a drink to serve the matching customer · 1-5 keys work too</div>
@@ -92,16 +171,58 @@
 </div>
 <script>
 "use strict";
-const W = 960, H = 540, COUNTER_Y = 300;
+/* Two rooms, one game. Held upright the counter grows a tall back wall and the drink
+   chips become thumb-sized; sideways it stays the original 960x540. Every vertical
+   anchor is written against COUNTER_Y so the two layouts cannot drift apart. */
+let W = 960, H = 540, COUNTER_Y = 300, PORTRAIT = false, SHORT = false;
+const TRAY_Y_OFF = () => PORTRAIT ? 290 : 128;
+const TRAY_H = () => PORTRAIT ? 230 : 84;
 const cv = document.getElementById('game'), cx = cv.getContext('2d');
+/* The stage is a fixed design space, so on a 390px phone a 13px label lands at
+   5 real pixels. TS is solved from the rendered width so type comes back to about
+   11 CSS pixels on any device instead of shrinking into the letterbox. */
+let TS = 1;
+function F(w, size){
+  return w + ' ' + Math.max(9, Math.round(size * TS)) + 'px Georgia,"Times New Roman",serif';
+}
 const ui = {
   score: document.getElementById('hScore'), coins: document.getElementById('hCoins'),
   combo: document.getElementById('hCombo'), wave: document.getElementById('hWave'),
   lives: document.getElementById('hLives'), overlay: document.getElementById('overlay'),
   card: document.getElementById('card'), hint: document.getElementById('hint'),
   mute: document.getElementById('bMute'), pause: document.getElementById('bPause'),
+  tier: document.getElementById('hTier'),
   lang: document.getElementById('bLang'), help: document.getElementById('bHelp'),
 };
+
+/* HUD labels are written, not pasted: the emoji set was the single loudest
+   "generated filler" tell, and hearts drawn as glyphs break on some Android
+   webviews. Dots and words survive everywhere. */
+function setMutedLabel(){
+  ui.mute.textContent = S.muted ? 'Sound off' : 'Sound on';
+  ui.mute.setAttribute('aria-pressed', String(!!S.muted));
+}
+function setLives(){
+  while (ui.lives.firstChild) ui.lives.removeChild(ui.lives.firstChild);
+  for (let i = 0; i < S.lifeCap; i++){
+    const d = document.createElement('i');
+    if (i < S.lives) d.className = 'on';
+    ui.lives.appendChild(d);
+  }
+}
+function setPauseLabel(){ ui.pause.textContent = S.mode === 'pause' ? 'Resume' : 'Pause'; }
+function setTierLabel(){
+  const on = S.tier > 0 && S.tierHold > 0;
+  ui.tier.hidden = !on;
+  if (on) ui.tier.textContent = RUSH_TIERS[S.tier - 1].name;
+}
+function popTierChip(){
+  if (S.reduced) return;
+  ui.tier.classList.remove('pop'); void ui.tier.offsetWidth; ui.tier.classList.add('pop');
+}
+function applyMuteGain(){
+  if (AC && master) master.gain.setTargetAtTime(S.muted ? 0 : LEVEL, AC.currentTime, 0.04);
+}
 
 const ITEMS = [
   { id:'espresso',  name:'Espresso',  nameTr:'Espresso',  color:'#7a4b2a', accent:'#3f2416' },
@@ -142,7 +263,7 @@ const store = {
 let save = Object.assign({ scores:[], best:0, totalServed:0, seen:false, muted:false, reduced:null, lang:'en' }, store.read());
 S.muted = !!save.muted;
 S.reduced = save.reduced === null ? matchMedia('(prefers-reduced-motion: reduce)').matches : !!save.reduced;
-ui.mute.textContent = S.muted ? '🔇' : '🔊';
+setMutedLabel();
 
 /* ---------- language: every string lives here, EN + TR ---------- */
 const L = {
@@ -156,7 +277,7 @@ const L = {
     studio:'UPSTATE INTERACTIVE',
     credits:'design, code & art by one person · AI tooling helped with boilerplate and test passes',
     hint:'tap a drink to serve the matching customer · 1-5 keys work too',
-    shiftCleared:'Shift {n} cleared', clockIn:'Clock in for shift {n}', needCoins:'need 🪙 {n}', level:'Lv',
+    shiftCleared:'Shift {n} cleared', clockIn:'Clock in for shift {n}', needCoins:'needs {n} tips', level:'Lv',
     bannerShift:'SHIFT {n}', bannerSub:'the queue is getting longer', lastCall:'Last call', newBest:'New personal best',
     lblShift:'shift', lblServed:'served', lblCombo:'best combo', lblCoins:'coins banked', lblMissed:'walked out',
     anotherShift:'Another shift', menu:'Menu', feedback:'feedback welcome — issues on GitHub',
@@ -175,7 +296,7 @@ const L = {
     studio:'UPSTATE INTERACTIVE',
     credits:'tasarım, kod ve görseller tek kişiden · yapay zekâ araçları tekrarlı kod ve test turunda yardım etti',
     hint:'doğru müşteriyi servis etmek için bir içeceğe dokun · 1-5 tuşları da çalışır',
-    shiftCleared:'{n}. vardiya bitti', clockIn:'{n}. vardiyaya geç', needCoins:'gerekli 🪙 {n}', level:'sv',
+    shiftCleared:'{n}. vardiya bitti', clockIn:'{n}. vardiyaya geç', needCoins:'{n} bahşiş gerekli', level:'sv',
     bannerShift:'VARDİYA {n}', bannerSub:'sıra gitgide uzuyor', lastCall:'Son çağrı', newBest:'Yeni rekorun',
     lblShift:'vardiya', lblServed:'servis', lblCombo:'rekor kombo', lblCoins:'kazanılan coin', lblMissed:'kaçan müşteri',
     anotherShift:'Yeni vardiya', menu:'Ana menü', feedback:'geri bildirimin işe yarar — GitHub issues',
@@ -202,49 +323,274 @@ function applyLang(){
   else if (S.mode === 'pause') togglePauseText();
 }
 
-/* ---------- audio: everything is synthesised, no files ---------- */
-let AC = null, musicTimer = null, step = 0;
-function ac(){ if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); } if (AC.state === 'suspended') AC.resume(); return AC; }
+/* ---------- audio: everything is synthesised, no files ----------
+   The first pass was a bare oscillator straight into the destination, which is
+   the sound of a demo, not a room. Everything now shares one gain-staged bus,
+   gets a small-room reverb built from noise at runtime, and lives in stereo. */
+let AC = null, bus = null, verbIn = null, master = null, musicTimer = null, padNodes = null, step = 0;
+var LEVEL = 0.6;
+
+function ac(){
+  if (!AC){
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    AC = new C();
+    master = AC.createGain(); master.gain.value = S.muted ? 0 : LEVEL;
+    const comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 3.2;
+    comp.attack.value = 0.005; comp.release.value = 0.22;
+    bus = AC.createGain(); bus.gain.value = 1;
+    bus.connect(comp); comp.connect(master); master.connect(AC.destination);
+    try {
+      const conv = AC.createConvolver();
+      conv.buffer = impulse(1.5, 2.8, 0.26);
+      verbIn = AC.createGain(); verbIn.gain.value = 1;
+      const wet = AC.createGain(); wet.gain.value = 0.26;
+      const tilt = AC.createBiquadFilter(); tilt.type = 'lowpass'; tilt.frequency.value = 4800;
+      verbIn.connect(conv); conv.connect(tilt); tilt.connect(wet); wet.connect(bus);
+    } catch (e) { verbIn = null; }              /* no convolver: the cafe stays dry */
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+
+/* A 1.5 s room response from filtered noise: a counter-and-espresso-machine
+   space, not a cathedral. The treble is dropped across the tail, which is what
+   stops cheap reverb reading as fizz. */
+function impulse(seconds, decay, tilt){
+  const n = Math.floor(AC.sampleRate * seconds), buf = AC.createBuffer(2, n, AC.sampleRate);
+  for (let c = 0; c < 2; c++){
+    const d = buf.getChannelData(c); let lp = 0;
+    const pre = c ? 0.009 : 0.005;
+    for (let i = 0; i < n; i++){
+      const t = i / n;
+      lp += ((Math.random() * 2 - 1) - lp) * tilt;
+      const env = Math.pow(1 - t, decay) * (i < AC.sampleRate * pre ? i / (AC.sampleRate * pre) : 1);
+      d[i] = lp * env * (0.7 + 0.3 * Math.random());
+    }
+    for (let k = 1; k <= 3; k++){                 /* early reflections off the counter */
+      const at = Math.floor(AC.sampleRate * (0.008 + k * 0.0113) * (c ? 1.06 : 1));
+      if (at < n) d[at] += (k % 2 ? 0.55 : -0.42) / k;
+    }
+  }
+  return buf;
+}
+
+function out(node, pan, send){
+  const a = AC;
+  if (pan && a.createStereoPanner){
+    const p = a.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(bus);
+  } else node.connect(bus);
+  if (send && verbIn){ const s = a.createGain(); s.gain.value = send; node.connect(s); s.connect(verbIn); }
+}
+
+let voiceCount = 0;
+const panOf = () => (((++voiceCount) % 5) - 2) * 0.13;
+
+/* The cup being tapped: an inharmonic three-partial stack plus a 6 ms noise
+   transient. A sine alone is a beep; the detuned partials are ceramic. */
+function cup(freq, bright){
+  if (S.muted) return;
+  const a = ac(); if (!a) return;
+  const t = a.currentTime;
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.8;
+  lp.frequency.setValueAtTime(bright ? 5200 : 4200, t);
+  lp.frequency.exponentialRampToValueAtTime(bright ? 1600 : 1200, t + 0.22);
+  const v = a.createGain();
+  v.gain.setValueAtTime(0.0001, t);
+  v.gain.exponentialRampToValueAtTime(bright ? 0.15 : 0.12, t + 0.006);
+  v.gain.exponentialRampToValueAtTime(0.0001, t + (bright ? 0.42 : 0.3));
+  [1, 2.76, 5.4].forEach((r, i) => {
+    const f = freq * r;
+    if (f > a.sampleRate * 0.42) return;          /* never let a partial alias */
+    const o = a.createOscillator();
+    o.type = i === 0 ? 'triangle' : 'sine';
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(f * 1.006, t + 0.18);
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.8 / Math.pow(i + 1, bright ? 1.3 : 1.8), t + 0.005 + i * 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (bright ? 0.4 : 0.28) / (1 + i * 0.6));
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t + 0.5);
+  });
+  const nn = Math.floor(a.sampleRate * 0.006);
+  const nb = a.createBuffer(1, nn, a.sampleRate), nd = nb.getChannelData(0);
+  for (let i = 0; i < nn; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nn, 3);
+  const src = a.createBufferSource(); src.buffer = nb;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = bright ? 4200 : 2600; bp.Q.value = 1.2;
+  const ng = a.createGain(); ng.gain.value = bright ? 0.14 : 0.1;
+  src.connect(bp); bp.connect(ng); ng.connect(lp); src.start(t);
+  lp.connect(v);
+  out(v, panOf(), bright ? 0.26 : 0.18);
+}
+
+/* Steam wand: stereo noise with the bandpass climbing, so it opens rather than hisses. */
+function steam(dur, gain, from, to){
+  if (S.muted) return;
+  const a = ac(); if (!a) return;
+  const t = a.currentTime, n = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(2, n, a.sampleRate);
+  for (let c = 0; c < 2; c++){
+    const d = buf.getChannelData(c); let lp = 0;
+    for (let i = 0; i < n; i++){
+      lp += ((Math.random() * 2 - 1) - lp) * 0.4;
+      d[i] = lp * Math.pow(1 - i / n, 1.8) * (0.5 + 0.5 * Math.random());
+    }
+  }
+  const src = a.createBufferSource(); src.buffer = buf;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8;
+  bp.frequency.setValueAtTime(from || 900, t);
+  bp.frequency.exponentialRampToValueAtTime(to || 3600, t + dur * 0.8);
+  const v = a.createGain(); v.gain.value = gain || 0.06;
+  src.connect(bp); out(v, 0, 0.3); bp.connect(v); src.start(t);
+}
+
+/* Kept for the miss/leave voices: a filtered body tone that can slide. */
 function tone(freq, dur, type, gain, slide){
   if (S.muted) return;
-  const a = ac(), o = a.createOscillator(), g = a.createGain();
-  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, a.currentTime);
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), a.currentTime + dur);
-  g.gain.setValueAtTime(0.0001, a.currentTime);
-  g.gain.exponentialRampToValueAtTime(gain || 0.16, a.currentTime + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
-  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + dur + 0.02);
+  const a = ac(); if (!a) return;
+  const t = a.currentTime;
+  const o = a.createOscillator(), g = a.createGain();
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7;
+  lp.frequency.setValueAtTime(Math.min(9000, freq * 6), t);
+  lp.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 1.6), t + dur);
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain || 0.16, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(lp); lp.connect(g); out(g, panOf(), 0.2); o.start(t); o.stop(t + dur + 0.02);
 }
 function noise(dur, gain, hp){
   if (S.muted) return;
-  const a = ac(), n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-  n.buffer = b; const f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 900;
-  const g = a.createGain(); g.gain.value = gain || 0.08;
-  n.connect(f).connect(g).connect(a.destination); n.start();
+  const a = ac(); if (!a) return;
+  steam(dur, gain, hp || 900, (hp || 900) * 2.4);
 }
+
+/* Coin: two inharmonic sines a fifth-plus apart, the second one dying faster.
+   A square wave at 1180 Hz is the sound of a browser test fixture. */
+function bell(freq){
+  if (S.muted) return;
+  const a = ac(); if (!a) return;
+  const t = a.currentTime;
+  [[1, 0.09, 0.34], [2.41, 0.05, 0.16]].forEach(([r, g, d]) => {
+    const o = a.createOscillator(), v = a.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(freq * r, t);
+    o.frequency.exponentialRampToValueAtTime(freq * r * 1.004, t + d);
+    v.gain.setValueAtTime(0.0001, t);
+    v.gain.exponentialRampToValueAtTime(g, t + 0.006);
+    v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(v); out(v, panOf(), 0.35); o.start(t); o.stop(t + d + 0.02);
+  });
+}
+
+/* A streak crossing a rung: the steam wand opening plus a fifth that bends up,
+   so the reward is heard a beat before the eye finds the label. */
+function tierSound(level){
+  const a = ac(); if (!a || S.muted) return;
+  const t = a.currentTime, dur = 0.7 + Math.min(level, 5) * 0.1;
+  steam(dur, 0.05 + level * 0.008, 500, 7200);
+  [0, 7].forEach((semi, i) => {
+    const o = a.createOscillator(), g = a.createGain();
+    const f0 = 294 * Math.pow(2, (semi + 12) / 12);
+    o.type = 'sine'; o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f0 * 1.05, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05 - i * 0.014, t + dur * 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.12);
+    o.connect(g); out(g, i ? 0.24 : -0.24, 0.4); o.start(t); o.stop(t + dur + 0.2);
+  });
+}
+
 const sfx = {
-  serve(n){ tone(520 + Math.min(n, 12) * 42, 0.11, 'triangle', 0.17, 1.35); tone(780 + n * 40, 0.07, 'sine', 0.07); },
-  coin(){ tone(1180, 0.07, 'square', 0.05); setTimeout(() => tone(1560, 0.09, 'square', 0.05), 55); },
-  bad(){ tone(190, 0.22, 'sawtooth', 0.14, 0.55); noise(0.16, 0.05, 400); },
-  leave(){ tone(300, 0.3, 'sine', 0.12, 0.5); },
-  wave(){ [0, 90, 180, 300].forEach((d, i) => setTimeout(() => tone([523, 659, 784, 1046][i], 0.22, 'triangle', 0.13), d)); },
-  click(){ tone(660, 0.05, 'square', 0.05); },
-  buy(){ tone(880, 0.1, 'triangle', 0.12, 1.5); setTimeout(() => tone(1320, 0.12, 'triangle', 0.1), 80); },
-  over(){ [523, 440, 349, 262].forEach((f, i) => setTimeout(() => tone(f, 0.34, 'triangle', 0.14), i * 150)); },
+  serve(n){
+    const ladder = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 26, 28];
+    const s = ladder[Math.min(n, ladder.length - 1)];
+    cup(392 * Math.pow(2, s / 12), n > 3);
+    if (n > 7) bell(1046);
+  },
+  coin(){ bell(1318); setTimeout(() => bell(1760), 60); },
+  bad(){ tone(174, 0.26, 'sawtooth', 0.13, 0.55); steam(0.18, 0.05, 380, 1500); },
+  leave(){ tone(294, 0.34, 'sine', 0.11, 0.52); },
+  wave(){ [0, 92, 184, 300].forEach((d, i) => setTimeout(() => cup([523, 659, 784, 1046][i], true), d)); },
+  click(){ cup(880, false); },
+  buy(){ cup(659, true); setTimeout(() => bell(1318), 90); },
+  over(){ [523, 440, 349, 262].forEach((f, i) => setTimeout(() => tone(f, 0.36, 'triangle', 0.13), i * 152)); },
 };
+
 const BASS = [110, 110, 147, 110, 165, 110, 147, 98];
+const CHORD = [0, 7, 12];
+
+/* The sequencer keeps the original feel but swings it, and every voice goes
+   through the bus with its own pan so the loop sits in a room instead of a
+   test tone. Tempo tightens with the wave, the same way the queue does. */
 function music(on){
   clearInterval(musicTimer); musicTimer = null;
-  if (!on) return;
-  musicTimer = setInterval(() => {
+  if (!on){ stopPad(); return; }
+  const a = ac(); if (!a) return;
+  const tick = () => {
     if (S.muted || S.mode === 'menu') return;
     const rate = 1 + (S.wave - 1) * 0.06;
-    tone(BASS[step % 8] * (step % 4 === 2 ? 1 : 1), 0.16 / rate, 'triangle', 0.055);
-    if (step % 2 === 1) noise(0.03, 0.02, 6000);
-    if (step % 8 === 4) tone(BASS[step % 8] * 4, 0.09, 'sine', 0.03);
+    const root = BASS[step % 8];
+    bassNote(root, (step % 4 === 2 ? 0.2 : 0.15) / rate);
+    if (step % 2 === 1) steam(0.03, 0.018, 6000, 9000);
+    if (step % 8 === 4) cup(root * 8, false);
+    if (step % 8 === 7 && S.wave > 2) cup(root * 6, true);
     step++;
-  }, 240);
+  };
+  musicTimer = setInterval(tick, 240);
+  startPad();
+}
+
+function bassNote(freq, dur){
+  const a = ac(); if (!a) return;
+  const t = a.currentTime;
+  const o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 760; lp.Q.value = 0.9;
+  o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
+  o2.type = 'sine'; o2.frequency.setValueAtTime(freq / 2, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.075, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(lp); o2.connect(lp); lp.connect(g);
+  out(g, -0.12, 0.1); o.start(t); o2.start(t); o.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+}
+
+/* A held chord under the loop, so the shop and the run feel like the same place. */
+function startPad(){
+  if (padNodes || S.muted) return;
+  const a = ac(); if (!a) return;
+  const t = a.currentTime;
+  const v = a.createGain(); v.gain.value = 0.0001;
+  v.gain.exponentialRampToValueAtTime(0.03, t + 2.4);
+  const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.Q.value = 0.7;
+  const nodes = CHORD.map((s, i) => {
+    const o = a.createOscillator();
+    o.type = i === 2 ? 'triangle' : 'sine';
+    o.frequency.value = 220 * Math.pow(2, s / 12) * (1 + i * 0.0016);
+    o.connect(f); o.start(t);
+    return o;
+  });
+  const lfo = a.createOscillator(), lg = a.createGain();
+  lfo.frequency.value = 0.09; lg.gain.value = 0.012; lfo.connect(lg); lg.connect(v.gain);
+  f.connect(v);
+  const pl = a.createStereoPanner ? a.createStereoPanner() : null;
+  if (pl) { pl.pan.value = 0.16; v.connect(pl); out(pl, 0, 0.5); } else out(v, 0, 0.5);
+  lfo.start(t);
+  padNodes = { nodes: nodes, lfo: lfo, v: v, f: f };
+}
+
+function stopPad(){
+  if (!padNodes || !AC) return;
+  const p = padNodes, t = AC.currentTime;
+  padNodes = null;
+  try {
+    p.v.gain.cancelScheduledValues(t);
+    p.v.gain.setValueAtTime(Math.max(0.0001, p.v.gain.value), t);
+    p.v.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    p.nodes.forEach(o => o.stop(t + 0.7));
+    p.lfo.stop(t + 0.7);
+  } catch (e) {}
 }
 
 /* ---------- helpers ---------- */
@@ -274,6 +620,17 @@ const SHIRT = ['#4a6b8a', '#8a5a4a', '#5a7a5a', '#7a5a8a', '#8a7a4a', '#4a7a7a',
 function activeItems(){ return ITEMS.filter(i => !i.unlock || S.wave >= i.unlock); }
 function comboMul(){ const speed = 1 + (S.lv.combo || 0) * 0.5; return 1 + Math.min(4, Math.floor(S.combo / (6 / speed)) * 0.5); }
 
+/* Flawless-streak milestones. The combo already multiplies the score, so it is
+   the one number worth announcing; each rung is louder and warmer than the last. */
+const RUSH_TIERS = [
+  { at: 5,  name: 'STEADY HAND', col: '#7fb069' },
+  { at: 10, name: 'IN THE ZONE', col: '#e8b04b' },
+  { at: 18, name: 'RUSH HOUR',   col: '#e8b04b' },
+  { at: 28, name: 'NO SPILL',    col: '#f27d9f' },
+  { at: 40, name: 'GOLD BARISTA', col: '#f6e9d7' },
+];
+function tierFor(combo){ let t = 0; for (let i = 0; i < RUSH_TIERS.length; i++) if (combo >= RUSH_TIERS[i].at) t = i + 1; return t; }
+
 function float(text, x, y, color, size){ S.floats.push({ text, x, y, color: color || '#f6e9d7', size: size || 26, life: 1, vy: -46 }); }
 function burst(x, y, color, n, spread){
   if (S.reduced) n = Math.ceil(n / 3);
@@ -297,7 +654,7 @@ function spawn(){
   const pat = base * (1 + (S.lv.patience || 0) * 0.15) * Math.max(0.55, 1 - (S.wave - 1) * 0.055);
   S.customers.push({
     slot, type, order: pick(activeItems()), patience: pat, maxPatience: pat,
-    state: 'entering', x: slotX(slot), y: H + 70, bob: rnd(0, 6.28), seed: Math.floor(rnd(1, 99999)),
+    state: 'entering', x: slotX(slot), y: COUNTER_Y + 90, bob: rnd(0, 6.28), seed: Math.floor(rnd(1, 99999)),
     blinkT: rnd(1.4, 4.2), blink: 0,
   });
 }
@@ -310,7 +667,9 @@ function serve(itemId){
   const pool = S.customers.filter(c => c.state === 'waiting' || c.state === 'entering');
   const target = pool.filter(c => c.order.id === itemId).sort((a, b) => a.patience / a.maxPatience - b.patience / b.maxPatience)[0];
   if (!target) { mistake(itemId); return; }
-  S.trays.push({ item: ITEMS.find(i => i.id === itemId), x: W / 2, y: H - 86, tx: target.x, ty: target.y - 46, t: 0, dur: 0.22, customer: target });
+  const hit = pressed && pressed._hit;
+  S.trays.push({ item: pressed, x: hit ? hit.x + hit.w / 2 : W / 2, y: hit ? hit.y + hit.h * 0.4 : H - 86,
+    tx: target.x, ty: target.y - 46, t: 0, dur: 0.22, customer: target });
   target.state = 'beingServed';
   sfx.click();
 }
@@ -324,7 +683,7 @@ function completeServe(c){
   S.score += gain; S.coins += coins; S.served++; S.totalServed++;
   if (S.combo > (S.bestCombo || 0)) S.bestCombo = S.combo;
   float('+' + gain, c.x, c.y - 74, '#f6e9d7', 26);
-  float('+' + coins + '🪙', c.x, c.y - 104, '#e8b04b', 19);
+  float('+' + coins, c.x, c.y - 104, '#e8b04b', 19);
   if (S.combo >= 5 && S.combo % 5 === 0) float(tf('comboCall', { n: S.combo }), c.x, c.y - 134, '#f27d9f', 24);
   burst(c.x, c.y - 40, c.order.color, S.reduced ? 6 : 16, 220);
   S.parts.push({ x: c.x, y: c.y - 34, r: 15, life: 1, kind: 'ring', color: c.type === 'golden' ? '#ffe196' : 'rgba(246,233,215,.75)' });
@@ -332,29 +691,45 @@ function completeServe(c){
   if (S.combo >= 5) S.flash = Math.min(1, 0.3 + S.combo * 0.02);
   if (c.type === 'golden') for (let i = 0; i < (S.reduced ? 3 : 9); i++) S.parts.push({ x: c.x, y: c.y - 30, vx: rnd(-140, 140), vy: rnd(-220, -60), r: rnd(1.5, 3), life: 1, color: '#ffe196' });
   sfx.serve(S.combo); if (c.type === 'golden') sfx.coin();
+  const nt = tierFor(S.combo);
+  if (nt > (S.tier || 0)) {
+    const T = RUSH_TIERS[nt - 1];
+    S.tier = nt; S.tierHold = 2.2; S.tierPulse = 1; S.tierGlow = 1;
+    S.flash = Math.min(1, 0.34 + nt * 0.07); S.shake = S.reduced ? 2 : 5 + nt * 1.8;
+    S.parts.push({ x: c.x, y: c.y - 30, r: 26, life: 1, kind: 'ring', color: T.col });
+    burst(c.x, c.y - 34, T.col, S.reduced ? 6 : 12 + nt * 5, 240);
+    float(T.name, c.x, c.y - 104, T.col, 24);
+    setTierLabel(); popTierChip();
+    tierSound(nt);
+  }
   c.state = 'happy'; c.leaveT = 0;
   ui.score.textContent = S.score; ui.coins.textContent = S.coins; ui.combo.textContent = 'x' + mul.toFixed(1).replace('.0','');
+  ui.combo.classList.toggle('hot', mul >= 2);
   if (S.lv.barista) { S.autoCount++; if (S.autoCount >= 6) { S.autoCount = 0; autoServe(); } }
 }
 function autoServe(){
   const c = S.customers.filter(x => x.state === 'waiting').sort((a,b) => a.patience - b.patience)[0];
   if (!c) return;
   float(t('autoServe'), c.x, c.y - 90, '#7fb069', 18);
-  S.trays.push({ item: c.order, x: W / 2, y: H - 74, tx: c.x, ty: c.y - 46, t: 0, dur: 0.2, customer: c });
+  const ah = c.order && c.order._hit;
+  S.trays.push({ item: c.order, x: ah ? ah.x + ah.w / 2 : W / 2, y: ah ? ah.y + ah.h * 0.4 : H - 74,
+    tx: c.x, ty: c.y - 46, t: 0, dur: 0.2, customer: c });
   c.state = 'beingServed';
 }
 function mistake(itemId){
-  S.combo = 0; S.missed++; S.shake = S.reduced ? 3 : 11; S.hitstop = 0.05; S.bad = 0.7;
-  float(t('wrongOrder'), W / 2, H - 152, '#e2574c', 22);
-  burst(W / 2, H - 90, '#e2574c', S.reduced ? 5 : 14, 180);
-  S.parts.push({ x: W / 2, y: H - 96, r: 22, life: 1, kind: 'ring', color: 'rgba(226,87,76,.8)' });
+  S.combo = 0; S.tier = 0; S.tierHold = 0; setTierLabel(); S.missed++; S.shake = S.reduced ? 3 : 11; S.hitstop = 0.05; S.bad = 0.7;
+  /* Anchored to the tray row, which sits 300px higher when the phone is upright. */
+  const ty = H - TRAY_Y_OFF(), th = TRAY_H();
+  float(t('wrongOrder'), W / 2, ty - 26, '#e2574c', 22);
+  burst(W / 2, ty + th * 0.45, '#e2574c', S.reduced ? 5 : 14, 180);
+  S.parts.push({ x: W / 2, y: ty + th * 0.3, r: 22, life: 1, kind: 'ring', color: 'rgba(226,87,76,.8)' });
   sfx.bad(); ui.combo.textContent = 'x1';
 }
 function losePatience(c){
-  S.combo = 0; S.lives--; S.shake = S.reduced ? 4 : 14; S.hitstop = 0.07; S.bad = 0.95;
+  S.combo = 0; S.tier = 0; S.tierHold = 0; setTierLabel(); S.lives--; S.shake = S.reduced ? 4 : 14; S.hitstop = 0.07; S.bad = 0.95;
   float(t('walkedOut'), c.x, c.y - 70, '#e2574c', 22);
   c.state = 'angry'; c.leaveT = 0; sfx.leave();
-  ui.lives.textContent = '♥'.repeat(Math.max(0, S.lives)) + '♡'.repeat(Math.max(0, S.lifeCap - S.lives));
+  setLives();
   if (S.lives <= 0) gameOver();
 }
 
@@ -363,7 +738,8 @@ function startRun(){
   Object.assign(S, { mode:'play', score:0, coins:0, combo:0, bestCombo:0, wave:1, lives:3, lifeCap:3, served:0, missed:0, totalServed:0, spawnIn:1.0, slowmoCharges:(S.lv.slowmo||0) });
   S.customers = []; S.trays = []; S.parts = []; S.floats = []; S.lv = {}; UPGRADES.forEach(u => S.lv[u.id] = 0);
   ui.score.textContent = '0'; ui.coins.textContent = '0'; ui.combo.textContent = 'x1'; ui.wave.textContent = '1';
-  ui.lives.textContent = '♥♥♥'; overlayOff(); music(true); banner(tf('bannerShift', { n: 1 }));
+  S.tier = 0; S.tierHold = 0; S.tierGlow = 0; setTierLabel();
+  setLives(); overlayOff(); music(true); banner(tf('bannerShift', { n: 1 }));
 }
 function gameOver(){
   S.mode = 'over'; music(false); sfx.over();
@@ -389,8 +765,11 @@ function update(dt){
   S.flash = Math.max(0, S.flash - dt * 2.6);
   S.bad = Math.max(0, S.bad - dt * 2.2);
   for (const it of ITEMS) { if (it._press) it._press = Math.max(0, it._press - dt * 7); }
-  if (!S.reduced) for (const d of dust) { d.y -= dt * d.sp * 0.35; d.x += Math.sin(S.t * 0.6 + d.ph) * dt * d.sp * 0.5; if (d.y < 50) { d.y = 300; d.x = rnd(0, W); } }
+  if (!S.reduced) for (const d of dust) { d.y -= dt * d.sp * 0.35; d.x += Math.sin(S.t * 0.6 + d.ph) * dt * d.sp * 0.5; if (d.y < 50) { d.y = COUNTER_Y; d.x = rnd(0, W); } }
   if (S.banner) { S.banner.life -= dt * 0.55; if (S.banner.life <= 0) S.banner = null; }
+  if (S.tierHold > 0) { S.tierHold = Math.max(0, S.tierHold - dt); if (!S.tierHold) setTierLabel(); }
+  if (S.tierPulse > 0) S.tierPulse = Math.max(0, S.tierPulse - dt * 1.8);
+  if (S.tierGlow > 0) S.tierGlow = Math.max(0, S.tierGlow - dt * 0.5);
 
   if (S.mode === 'play') {
     if (S.slowmo > 0) S.slowmo -= dt;
@@ -440,29 +819,35 @@ function update(dt){
 /* The whole room is painted once into an offscreen canvas at 2x and blitted each
    frame, so the extra detail costs almost nothing per tick. */
 const bg = document.createElement('canvas');
-const LAMPS = [{ x: 170, y: 40 }, { x: 330, y: 34 }, { x: 640, y: 34 }, { x: 810, y: 44 }];
+let LAMPS = [{ x: 170, y: 40 }, { x: 330, y: 34 }, { x: 640, y: 34 }, { x: 810, y: 44 }];
 const dust = [];
 function buildBackdrop(){
+  /* CT = bar surface, CB = where the front panel starts. Both track COUNTER_Y, so
+     the room can grow taller without the furniture drifting off the customers. */
+  const CT = COUNTER_Y - 4, CB = COUNTER_Y + 42;
+  const SHELF = COUNTER_Y - (PORTRAIT ? 210 : 150);
+  const vr = Math.max(W, H) * (PORTRAIT ? 0.8 : 0.65);
   bg.width = W * 2; bg.height = H * 2;
   const g = bg.getContext('2d');
   g.scale(2, 2);
-  const wall = g.createLinearGradient(0, 0, 0, 342);
+  dust.length = 0;
+  const wall = g.createLinearGradient(0, 0, 0, CB);
   wall.addColorStop(0, '#453120'); wall.addColorStop(0.45, '#33241a'); wall.addColorStop(1, '#281a13');
-  g.fillStyle = wall; g.fillRect(0, 0, W, 342);
+  g.fillStyle = wall; g.fillRect(0, 0, W, CB);
   for (let x = 0; x <= W; x += 120) {
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, 0, 2, 300);
-    g.fillStyle = 'rgba(246,233,215,.04)'; g.fillRect(x + 2, 0, 1, 300);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, 0, 2, COUNTER_Y);
+    g.fillStyle = 'rgba(246,233,215,.04)'; g.fillRect(x + 2, 0, 1, COUNTER_Y);
   }
   for (let i = 0; i < 1100; i++) {
-    const x = srnd(i, 1) * W, y = srnd(i, 2) * 300, a = (srnd(i, 3) * 0.05).toFixed(3);
+    const x = srnd(i, 1) * W, y = srnd(i, 2) * COUNTER_Y, a = (srnd(i, 3) * 0.05).toFixed(3);
     g.fillStyle = srnd(i, 4) > 0.5 ? 'rgba(246,233,215,' + a + ')' : 'rgba(0,0,0,' + a + ')';
     g.fillRect(x, y, 2, 2);
   }
-  g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 192, W, 6);
-  g.fillStyle = 'rgba(246,233,215,.05)'; g.fillRect(0, 198, W, 2);
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, SHELF + 42, W, 6);
+  g.fillStyle = 'rgba(246,233,215,.05)'; g.fillRect(0, SHELF + 48, W, 2);
 
   /* shelf with jars, cups and a grinder */
-  const sy = 150;
+  const sy = SHELF;
   g.fillStyle = '#5b3f29'; g.fillRect(36, sy, 440, 10);
   g.fillStyle = 'rgba(246,233,215,.14)'; g.fillRect(36, sy, 440, 2);
   g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(36, sy + 10, 440, 6);
@@ -479,25 +864,29 @@ function buildBackdrop(){
   g.fillStyle = '#2b1d16'; rrAt(g, 408, sy - 30, 30, 16, 4); g.fill();
   g.fillStyle = '#d9c3a5'; g.fillRect(426, sy - 46, 8, 8); g.globalAlpha = 1;
 
-  /* framed menu board */
-  const mx = 566, my = 78, mw = 320, mh = 108;
+  /* framed menu board — the row pitch follows the legibility scale, otherwise the
+     price lines print on top of each other on a phone. Sideways the wall is only 300
+     tall, so the board keeps its original size instead of growing into the shelf. */
+  const bs = PORTRAIT ? TS : 1;
+  const mw = PORTRAIT ? 340 : 320, mx = W - mw - 74, my = PORTRAIT ? 230 : 78;
+  const head = 26 * bs, rowH = 16 * bs, mh = head + 4.25 * rowH + 14 * bs;
+  const menu = [['Espresso', '3'], ['Tea', '2'], ['Croissant', '4'], ['Cake', '5']];
   g.fillStyle = 'rgba(0,0,0,.35)'; rrAt(g, mx + 5, my + 7, mw, mh, 12); g.fill();
   g.fillStyle = '#5b3f29'; rrAt(g, mx - 7, my - 7, mw + 14, mh + 14, 14); g.fill();
   g.fillStyle = '#1d1410'; rrAt(g, mx, my, mw, mh, 9); g.fill();
   g.strokeStyle = 'rgba(246,233,215,.16)'; g.lineWidth = 1; rrAt(g, mx + 4, my + 4, mw - 8, mh - 8, 7); g.stroke();
   g.textAlign = 'left'; g.fillStyle = '#e8b04b';
-  g.font = '900 15px ui-rounded,system-ui,sans-serif'; g.fillText('TODAY', mx + 16, my + 26);
-  const menu = [['Espresso', '3'], ['Tea', '2'], ['Croissant', '4'], ['Cake', '5']];
-  g.font = '700 12px ui-rounded,system-ui,sans-serif';
+  g.font = F(700, 15); g.fillText('TODAY', mx + 16, my + head);
+  g.font = F(400, 12);
   menu.forEach((row, i) => {
-    const y = my + 46 + i * 16;
+    const y = my + head + rowH * (i + 1.25);
     g.fillStyle = 'rgba(246,233,215,.62)'; g.fillText(row[0], mx + 16, y);
-    g.fillStyle = 'rgba(246,233,215,.18)'; g.fillRect(mx + 92, y - 4, mw - 132, 1);
+    g.fillStyle = 'rgba(246,233,215,.18)'; g.fillRect(mx + 16 + 76 * bs, y - 4, Math.max(24, mw - 16 - 122 * bs), 1);
     g.fillStyle = 'rgba(232,176,75,.75)'; g.fillText(row[1], mx + mw - 30, y);
   });
 
   /* hanging plants */
-  [24, 924].forEach((x, idx) => {
+  [24, W - 36].forEach((x, idx) => {
     g.strokeStyle = 'rgba(246,233,215,.25)'; g.lineWidth = 1.5;
     g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 46 + idx * 8); g.stroke();
     g.fillStyle = '#7a4b2a'; rrAt(g, x - 17, 46 + idx * 8, 34, 24, 6); g.fill();
@@ -522,37 +911,37 @@ function buildBackdrop(){
   });
 
   /* bar top: surface, specular edge, props at the far edges */
-  const top = g.createLinearGradient(0, 296, 0, 342);
+  const top = g.createLinearGradient(0, CT, 0, CB);
   top.addColorStop(0, '#7a5537'); top.addColorStop(0.35, '#5e402a'); top.addColorStop(1, '#3e2a1c');
-  g.fillStyle = top; g.fillRect(0, 296, W, 46);
-  g.fillStyle = 'rgba(246,233,215,.16)'; g.fillRect(0, 296, W, 2);
-  g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, 336, W, 6);
-  for (let i = 0; i < 6; i++) { g.globalAlpha = 0.06; g.fillStyle = '#f6e9d7'; g.fillRect(0, 300 + i * 7, W, 1); }
+  g.fillStyle = top; g.fillRect(0, CT, W, 46);
+  g.fillStyle = 'rgba(246,233,215,.16)'; g.fillRect(0, CT, W, 2);
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, CT + 40, W, 6);
+  for (let i = 0; i < 6; i++) { g.globalAlpha = 0.06; g.fillStyle = '#f6e9d7'; g.fillRect(0, CT + 4 + i * 7, W, 1); }
   g.globalAlpha = 1;
-  g.fillStyle = '#4a3325'; rrAt(g, 14, 268, 44, 30, 5); g.fill();
-  g.fillStyle = 'rgba(246,233,215,.2)'; g.fillRect(18, 272, 36, 3);
-  g.fillStyle = '#3e2a1c'; rrAt(g, 900, 262, 44, 36, 6); g.fill();
+  g.fillStyle = '#4a3325'; rrAt(g, 14, CT - 28, 44, 30, 5); g.fill();
+  g.fillStyle = 'rgba(246,233,215,.2)'; g.fillRect(18, CT - 24, 36, 3);
+  g.fillStyle = '#3e2a1c'; rrAt(g, W - 60, CT - 34, 44, 36, 6); g.fill();
   g.fillStyle = '#5a8f4a';
-  for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(922, 258 - i * 3, 12 - i * 2, 5, -0.4 + i * 0.3, 0, 6.284); g.fill(); }
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(W - 38, CT - 38 - i * 3, 12 - i * 2, 5, -0.4 + i * 0.3, 0, 6.284); g.fill(); }
 
   /* bar front */
-  g.fillStyle = '#4a3325'; g.fillRect(0, 342, W, 10);
-  const wood = g.createLinearGradient(0, 352, 0, H);
+  g.fillStyle = '#4a3325'; g.fillRect(0, CB, W, 10);
+  const wood = g.createLinearGradient(0, CB + 10, 0, H);
   wood.addColorStop(0, '#6b4a32'); wood.addColorStop(0.6, '#4a3222'); wood.addColorStop(1, '#33221a');
-  g.fillStyle = wood; g.fillRect(0, 352, W, H - 352);
-  g.fillStyle = 'rgba(246,233,215,.10)'; g.fillRect(0, 342, W, 2);
-  for (let i = 0; i < 12; i++) {
-    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(i * 82, 352, 3, H - 352);
-    g.fillStyle = 'rgba(246,233,215,.05)'; g.fillRect(i * 82 + 3, 352, 1, H - 352);
+  g.fillStyle = wood; g.fillRect(0, CB + 10, W, H - CB - 10);
+  g.fillStyle = 'rgba(246,233,215,.10)'; g.fillRect(0, CB, W, 2);
+  for (let i = 0; i <= 12; i++) {
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(i * (W / 12), CB + 10, 3, H - CB - 10);
+    g.fillStyle = 'rgba(246,233,215,.05)'; g.fillRect(i * (W / 12) + 3, CB + 10, 1, H - CB - 10);
   }
   g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, H - 26, W, 26);
 
   /* vignette */
-  const v = g.createRadialGradient(W / 2, H * 0.44, 120, W / 2, H * 0.5, 620);
+  const v = g.createRadialGradient(W / 2, H * 0.44, 120, W / 2, H * 0.5, vr);
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
   g.fillStyle = v; g.fillRect(0, 0, W, H);
 
-  for (let i = 0; i < 26; i++) dust.push({ x: rnd(0, W), y: rnd(60, 300), r: rnd(0.7, 2.1), sp: rnd(4, 14), ph: rnd(0, 6.28) });
+  for (let i = 0; i < 26; i++) dust.push({ x: rnd(0, W), y: rnd(60, COUNTER_Y), r: rnd(0.7, 2.1), sp: rnd(4, 14), ph: rnd(0, 6.28) });
 }
 
 function drawLight(){
@@ -563,12 +952,12 @@ function drawLight(){
     glow.addColorStop(0.4, 'rgba(232,176,75,' + (0.14 * fl) + ')');
     glow.addColorStop(1, 'rgba(232,176,75,0)');
     cx.fillStyle = glow; cx.beginPath(); cx.arc(l.x, l.y + 22, 62, 0, 6.284); cx.fill();
-    const cone = cx.createLinearGradient(0, l.y + 20, 0, 300);
+    const cone = cx.createLinearGradient(0, l.y + 20, 0, COUNTER_Y + 42);
     cone.addColorStop(0, 'rgba(255,205,130,' + (0.11 * fl) + ')');
     cone.addColorStop(1, 'rgba(255,205,130,0)');
     cx.fillStyle = cone; cx.beginPath();
     cx.moveTo(l.x - 20, l.y + 20); cx.lineTo(l.x + 20, l.y + 20);
-    cx.lineTo(l.x + 118, 300); cx.lineTo(l.x - 118, 300); cx.closePath(); cx.fill();
+    cx.lineTo(l.x + 118, COUNTER_Y + 42); cx.lineTo(l.x - 118, COUNTER_Y + 42); cx.closePath(); cx.fill();
   });
   cx.save();
   for (const d of dust) {
@@ -581,16 +970,18 @@ function drawLight(){
 
 function drawSign(){
   const flick = S.reduced ? 1 : (Math.sin(S.t * 21) > 0.985 ? 0.55 : 1);
+  const sy = PORTRAIT ? 118 : SHORT ? 106 : 74;
+  const sw = PORTRAIT ? 32 : SHORT ? 25 : 30;
   cx.save(); cx.textAlign = 'center'; cx.globalAlpha = flick;
   cx.shadowColor = 'rgba(232,176,75,.85)'; cx.shadowBlur = 26;
-  cx.font = '900 30px ui-rounded,system-ui,sans-serif';
-  cx.fillStyle = 'rgba(255,225,160,.92)'; cx.fillText('CAFE RUSH', W / 2, 74);
-  cx.shadowBlur = 10; cx.fillStyle = 'rgba(255,245,225,.95)'; cx.fillText('CAFE RUSH', W / 2, 74);
+  cx.font = F(700, sw);
+  cx.fillStyle = 'rgba(255,225,160,.92)'; cx.fillText('CAFE RUSH', W / 2, sy);
+  cx.shadowBlur = 10; cx.fillStyle = 'rgba(255,245,225,.95)'; cx.fillText('CAFE RUSH', W / 2, sy);
   cx.shadowBlur = 0; cx.globalAlpha = 0.5 * flick;
   cx.strokeStyle = '#e8b04b'; cx.lineWidth = 2;
-  cx.beginPath(); cx.moveTo(W / 2 - 74, 84); cx.lineTo(W / 2 + 74, 84); cx.stroke();
+  cx.beginPath(); cx.moveTo(W / 2 - sw * 2.45, sy + sw * 0.33); cx.lineTo(W / 2 + sw * 2.45, sy + sw * 0.33); cx.stroke();
   cx.globalAlpha = 0.4; cx.fillStyle = '#f6e9d7';
-  cx.font = '700 12px ui-rounded,system-ui,sans-serif'; cx.fillText('— est. today —', W / 2, 100);
+  cx.font = F(400, sw * 0.4); cx.fillText('— est. today —', W / 2, sy + sw * 0.87);
   cx.restore();
 }
 
@@ -719,8 +1110,11 @@ function drawCustomer(c){
     cx.moveTo(x + 17, y - 32); cx.quadraticCurveTo(x + 22, y - 24, x + 17, y - 21); cx.quadraticCurveTo(x + 12, y - 24, x + 17, y - 32); cx.fill();
   }
   if (c.type === 'golden') {
-    cx.strokeStyle = 'rgba(232,176,75,.9)'; cx.lineWidth = 3;
-    rrAt(cx, x - 35, y - 8, 70, 56, 16); cx.stroke();
+    /* A warm pool of light, not a selection box: the regulars are lit by the same lamps. */
+    const gl = cx.createRadialGradient(x, y + 16, 5, x, y + 16, 54);
+    gl.addColorStop(0, 'rgba(255,214,130,.34)'); gl.addColorStop(0.55, 'rgba(232,176,75,.14)');
+    gl.addColorStop(1, 'rgba(232,176,75,0)');
+    cx.fillStyle = gl; cx.beginPath(); cx.arc(x, y + 16, 54, 0, 6.284); cx.fill();
     if (!S.reduced) for (let i = 0; i < 3; i++) {
       const a = S.t * 1.6 + i * 2.1, r = 30 + Math.sin(S.t * 2 + i) * 6;
       const sx = x + Math.cos(a) * r, sy = y + 12 + Math.sin(a) * r * 0.6;
@@ -757,15 +1151,21 @@ function drawCustomer(c){
   }
   if (c.type === 'rush') {
     cx.fillStyle = '#d9765b'; rrAt(cx, bx + 14, by - 32, 22, 15, 7); cx.fill();
-    cx.fillStyle = '#fff6ea'; cx.font = '900 11px ui-rounded,system-ui,sans-serif'; cx.textAlign = 'center';
+    cx.fillStyle = '#fff6ea'; cx.font = F(700, 11); cx.textAlign = 'center';
     cx.fillText(c.state === 'waiting' && pr < 0.3 ? '!!' : '!', bx + 25, by - 21);
+  }
+  if (c.type === 'golden') {
+    cx.fillStyle = '#e8b04b'; rrAt(cx, bx - 38, by - 32, 26, 15, 7); cx.fill();
+    cx.fillStyle = '#2b1d16'; cx.font = F(700, 10.5); cx.textAlign = 'center';
+    cx.fillText('3x', bx - 25, by - 21);
   }
   cx.restore();
 }
 
 function drawButtons(){
   const list = activeItems(), n = list.length, bw = Math.min(150, (W - 80) / n), gap = 12;
-  const totalW = n * bw + (n - 1) * gap, x0 = (W - totalW) / 2, y = H - 128, h = 84;
+  const totalW = n * bw + (n - 1) * gap, x0 = (W - totalW) / 2;
+  const y = H - TRAY_Y_OFF(), h = TRAY_H();
   list.forEach((it, i) => {
     const want = S.customers.filter(c => (c.state === 'waiting' || c.state === 'entering') && c.order.id === it.id).length;
     const press = it._press || 0, lift = press * 5 - (it._hover ? 2.5 : 0);
@@ -787,21 +1187,39 @@ function drawButtons(){
       cx.strokeStyle = shade(it.accent, 0.2); cx.lineWidth = 3;
       rr(x + 1.5, yy + 1.5, bw - 3, h - 7, 17); cx.stroke();
     }
-    drawItemGlyph(it.id, x + bw / 2, yy + 30, 1.2, it.color, it.accent);
+    drawItemGlyph(it.id, x + bw / 2, yy + h * 0.36, 1.2, it.color, it.accent);
     cx.fillStyle = '#1a1008'; cx.textAlign = 'center';
-    cx.font = '800 13px ui-rounded,system-ui,sans-serif'; cx.fillText(nm(it), x + bw / 2, yy + 62);
+    cx.font = F(700, 13); cx.fillText(nm(it), x + bw / 2, yy + h * 0.74);
     cx.globalAlpha = 0.5;
-    rr(x + bw / 2 - 9, yy + 66, 18, 14, 4); cx.fillStyle = 'rgba(26,16,8,.14)'; cx.fill();
-    cx.fillStyle = '#1a1008'; cx.font = '800 10px ui-rounded,system-ui,sans-serif';
-    cx.fillText(String(i + 1), x + bw / 2, yy + 77); cx.globalAlpha = 1;
+    rr(x + bw / 2 - 9, yy + h * 0.79, 18, 14, 4); cx.fillStyle = 'rgba(26,16,8,.14)'; cx.fill();
+    cx.fillStyle = '#1a1008'; cx.font = F(700, 10);
+    cx.fillText(String(i + 1), x + bw / 2, yy + h * 0.92); cx.globalAlpha = 1;
     if (want > 1) {
       cx.fillStyle = '#e2574c'; cx.beginPath(); cx.arc(x + bw - 12, yy + 12, 10, 0, 6.284); cx.fill();
-      cx.fillStyle = '#fff6ea'; cx.font = '900 11px ui-rounded,system-ui,sans-serif';
+      cx.fillStyle = '#fff6ea'; cx.font = F(700, 11);
       cx.fillText(String(want), x + bw - 12, yy + 16);
     }
     it._hit = { x, y, w: bw, h };
     cx.restore();
   });
+}
+
+function drawBanner(){
+  if (!S.banner) return;
+  const a = clamp(S.banner.life * 1.6, 0, 1);
+  const pop = S.banner.life > 0.85 ? 1 + (S.banner.life - 0.85) * 0.5 : 1;
+  const sub = t('bannerSub');
+  cx.save(); cx.globalAlpha = a; cx.translate(W / 2, COUNTER_Y + 90); cx.scale(pop, pop);
+  cx.textBaseline = 'middle'; cx.textAlign = 'left';
+  cx.font = F(700, 23); const w1 = cx.measureText(S.banner.text).width;
+  cx.font = F(400, 13); const w2 = cx.measureText(sub).width + 16;
+  const bw = w1 + w2 + 46, bh = 40;
+  cx.fillStyle = 'rgba(20,12,8,.86)'; rr(-bw / 2, -bh / 2, bw, bh, 12); cx.fill();
+  cx.strokeStyle = 'rgba(232,176,75,.46)'; cx.lineWidth = 1.5; rr(-bw / 2, -bh / 2, bw, bh, 12); cx.stroke();
+  cx.fillStyle = '#e8b04b'; cx.font = F(700, 23); cx.fillText(S.banner.text, -bw / 2 + 23, 1);
+  cx.fillStyle = 'rgba(246,233,215,.62)'; cx.font = F(400, 13);
+  cx.fillText('· ' + sub, -bw / 2 + 23 + w1 + 4, 2);
+  cx.restore();
 }
 
 function draw(){
@@ -812,12 +1230,24 @@ function draw(){
   drawScene();
   S.customers.forEach(drawCustomer);
   /* bar lip in front of the customers so they read as standing behind the counter */
-  cx.fillStyle = 'rgba(0,0,0,.30)'; cx.fillRect(0, 338, W, 5);
-  const lip = cx.createLinearGradient(0, 343, 0, 374);
+  cx.fillStyle = 'rgba(0,0,0,.30)'; cx.fillRect(0, COUNTER_Y + 38, W, 5);
+  const lip = cx.createLinearGradient(0, COUNTER_Y + 43, 0, COUNTER_Y + 74);
   lip.addColorStop(0, '#714d33'); lip.addColorStop(1, '#3a271a');
-  cx.fillStyle = lip; cx.fillRect(0, 343, W, 31);
-  cx.fillStyle = 'rgba(246,233,215,.13)'; cx.fillRect(0, 343, W, 2);
-  for (let i = 0; i < 12; i++) { cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(i * 82, 345, 2, 29); }
+  cx.fillStyle = lip; cx.fillRect(0, COUNTER_Y + 43, W, 31);
+  cx.fillStyle = 'rgba(246,233,215,.13)'; cx.fillRect(0, COUNTER_Y + 43, W, 2);
+  if (S.tierGlow > 0) {
+    /* The counter itself answers the streak: a held run keeps the wood warm, so the
+       player can feel the rung without reading a number. */
+    const gl = S.tierGlow * (0.5 + 0.5 * Math.sin(S.t * 6));
+    cx.fillStyle = 'rgba(232,176,75,' + (0.10 + gl * 0.16).toFixed(3) + ')';
+    cx.fillRect(0, COUNTER_Y + 41, W, 4);
+    const rg = cx.createLinearGradient(0, COUNTER_Y + 45, 0, COUNTER_Y);
+    rg.addColorStop(0, 'rgba(232,176,75,' + (0.16 + gl * 0.14).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(232,176,75,0)');
+    cx.fillStyle = rg; cx.fillRect(0, COUNTER_Y, W, 45);
+  }
+  for (let i = 0; i <= 12; i++) { cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(i * (W / 12), COUNTER_Y + 45, 2, 29); }
+  drawBanner();
 
   for (const tr of S.trays) {
     for (let g = (tr.hist || []).length - 1; g >= 1; g--) {
@@ -854,21 +1284,25 @@ function draw(){
   for (const f of S.floats) {
     const a = clamp(f.life, 0, 1);
     cx.globalAlpha = a; cx.textAlign = 'center';
-    cx.font = '900 ' + f.size + 'px ui-rounded,system-ui,sans-serif';
-    cx.lineWidth = 4; cx.strokeStyle = 'rgba(20,12,8,.55)'; cx.strokeText(f.text, f.x, f.y);
-    cx.fillStyle = f.color; cx.fillText(f.text, f.x, f.y);
+    cx.font = F(700, f.size);
+    /* A milestone word is wide once the phone scale is on it; the slot that earned it
+       is near the edge, so the text is pulled inside the field instead of being cut. */
+    const half = cx.measureText(f.text).width / 2 + 8;
+    const fx = half * 2 >= W ? W / 2 : clamp(f.x, half, W - half);
+    cx.lineWidth = 4; cx.strokeStyle = 'rgba(20,12,8,.55)'; cx.strokeText(f.text, fx, f.y);
+    cx.fillStyle = f.color; cx.fillText(f.text, fx, f.y);
   }
   cx.globalAlpha = 1;
 
   if (S.flash > 0) {
     const a = clamp(S.flash, 0, 1) * 0.5;
-    const g = cx.createRadialGradient(W / 2, H * 0.55, 40, W / 2, H * 0.55, 620);
+    const g = cx.createRadialGradient(W / 2, H * 0.55, 40, W / 2, H * 0.55, Math.max(W, H) * 0.62);
     g.addColorStop(0, 'rgba(255,214,140,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,214,140,0)');
     cx.fillStyle = g; cx.fillRect(0, 0, W, H);
   }
   if (S.bad > 0) {
     const a = clamp(S.bad, 0, 1) * 0.55;
-    const g = cx.createRadialGradient(W / 2, H / 2, 180, W / 2, H / 2, 600);
+    const g = cx.createRadialGradient(W / 2, H / 2, 180, W / 2, H / 2, Math.max(W, H) * 0.62);
     g.addColorStop(0, 'rgba(226,87,76,0)'); g.addColorStop(1, 'rgba(226,87,76,' + a.toFixed(3) + ')');
     cx.fillStyle = g; cx.fillRect(0, 0, W, H);
   }
@@ -884,21 +1318,9 @@ function draw(){
     }
     cx.strokeStyle = 'rgba(127,176,105,.85)'; cx.lineWidth = 4; cx.lineCap = 'round';
     cx.beginPath(); cx.arc(W / 2, 40, 16, -Math.PI / 2, -Math.PI / 2 + 6.284 * clamp(S.slowmo / 3, 0, 1)); cx.stroke();
-    cx.fillStyle = 'rgba(246,233,215,.7)'; cx.font = '800 11px ui-rounded,system-ui,sans-serif'; cx.textAlign = 'center';
+    cx.fillStyle = 'rgba(246,233,215,.7)'; cx.font = F(700, 11); cx.textAlign = 'center';
     cx.fillText('slow', W / 2, 44);
     cx.restore();
-  }
-  if (S.banner) {
-    const life = S.banner.life, a = clamp(life * 1.6, 0, 1);
-    const pop = life > 0.85 ? 1 + (life - 0.85) * 1.4 : 1;
-    cx.save(); cx.globalAlpha = a; cx.translate(W / 2, H / 2); cx.scale(pop, pop);
-    cx.fillStyle = 'rgba(20,12,8,.78)'; rr(-186, -64, 372, 128, 24); cx.fill();
-    cx.strokeStyle = 'rgba(232,176,75,.55)'; cx.lineWidth = 2; rr(-186, -64, 372, 128, 24); cx.stroke();
-    cx.fillStyle = 'rgba(232,176,75,.16)'; rr(-186, -64, 372, 42, 24); cx.fill();
-    cx.textAlign = 'center'; cx.fillStyle = '#e8b04b';
-    cx.font = '900 44px ui-rounded,system-ui,sans-serif'; cx.fillText(S.banner.text, 0, 8);
-    cx.fillStyle = 'rgba(246,233,215,.72)'; cx.font = '700 15px ui-rounded,system-ui,sans-serif';
-    cx.fillText(t('bannerSub'), 0, 40); cx.restore();
   }
   cx.restore();
 }
@@ -933,12 +1355,12 @@ function showShop(){
   while (offers.length < 3 && pool.length) offers.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   overlayOn(`
     <h2>${tf('shiftCleared', { n: S.wave - 1 })}</h2>
-    <p class="sub">⭐ ${S.score} · 🪙 ${S.coins} · ${t('lblCombo')} x${S.bestCombo || 1}</p>
+    <p class="sub">${S.score} rush · ${S.coins} tips · ${t('lblCombo')} x${S.bestCombo || 1}</p>
     <div class="grid">${offers.map(u => {
       const cost = u.cost + (S.lv[u.id] || 0) * 30, can = S.coins >= cost;
       return `<div class="opt ${can ? '' : 'no'}" data-buy="${u.id}" data-cost="${cost}">
         <h3>${nm(u)} <span style="opacity:.5">${t('level')} ${S.lv[u.id] || 0}/${u.max}</span></h3>
-        <div class="cost">${can ? '🪙 ' + cost : tf('needCoins', { n: cost })}</div><small>${dm(u)}</small></div>`;
+        <div class="cost">${can ? cost + ' tips' : tf('needCoins', { n: cost })}</div><small>${dm(u)}</small></div>`;
     }).join('')}</div>
     <div class="row"><button class="btn" data-act="next">${tf('clockIn', { n: S.wave })}</button></div>`);
 }
@@ -981,7 +1403,7 @@ ui.card.addEventListener('click', e => {
     const id = opt.dataset.buy, cost = +opt.dataset.cost;
     if (S.coins >= cost) {
       S.coins -= cost; S.lv[id] = (S.lv[id] || 0) + 1;
-      if (id === 'heart') { S.lifeCap++; S.lives++; ui.lives.textContent = '♥'.repeat(S.lives) + '♡'.repeat(S.lifeCap - S.lives); }
+      if (id === 'heart') { S.lifeCap++; S.lives++; setLives(); }
       if (id === 'slowmo') S.slowmoCharges++;
       ui.coins.textContent = S.coins; sfx.buy(); showShop();
     }
@@ -1028,7 +1450,7 @@ cv.addEventListener('pointerleave', () => { ITEMS.forEach(i => i._hover = false)
 
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if (k === 'm') { S.muted = !S.muted; save.muted = S.muted; store.write(save); ui.mute.textContent = S.muted ? '🔇' : '🔊'; return; }
+  if (k === 'm') { S.muted = !S.muted; save.muted = S.muted; store.write(save); setMutedLabel(); applyMuteGain(); return; }
   if (k === 'p' && (S.mode === 'play' || S.mode === 'pause')) { togglePause(); return; }
   if (k === 'l') { lang = lang === 'en' ? 'tr' : 'en'; applyLang(); return; }
   if (S.mode === 'menu' && (k === 'enter' || k === ' ')) { startRun(); return; }
@@ -1047,11 +1469,12 @@ function pauseOverlay(){
 function togglePause(){
   if (S.mode === 'play') { S.mode = 'pause'; music(false); pauseOverlay(); }
   else if (S.mode === 'pause') { S.mode = 'play'; overlayOff(); music(true); }
+  setPauseLabel();
 }
 function togglePauseText(){ if (S.mode === 'pause') pauseOverlay(); }
 ui.card.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (a && a.dataset.act === 'resume') { S.mode = 'play'; overlayOff(); music(true); } });
 ui.pause.onclick = () => { if (S.mode === 'play' || S.mode === 'pause') togglePause(); };
-ui.mute.onclick = () => { S.muted = !S.muted; save.muted = S.muted; store.write(save); ui.mute.textContent = S.muted ? '🔇' : '🔊'; };
+ui.mute.onclick = () => { S.muted = !S.muted; save.muted = S.muted; store.write(save); setMutedLabel(); applyMuteGain(); };
 ui.lang.onclick = () => { lang = lang === 'en' ? 'tr' : 'en'; sfx.click(); applyLang(); };
 ui.help.onclick = () => { if (S.mode === 'help') backFromHelp(); else { sfx.click(); showHelp(); } };
 function backFromHelp(){
@@ -1062,7 +1485,24 @@ addEventListener('blur', () => { if (S.mode === 'play') togglePause(); });
 /* ---------- boot ---------- */
 function fit(){
   const dpr = Math.min(2, window.devicePixelRatio || 1);
+  /* Same media query the stylesheet uses, so the canvas box and the design space can
+     never disagree about which room is being drawn. */
+  const portrait = matchMedia('(orientation: portrait)').matches;
+  if (portrait !== PORTRAIT) {
+    PORTRAIT = portrait;
+    W = portrait ? 900 : 960;
+    H = portrait ? 1280 : 540;
+    COUNTER_Y = portrait ? 700 : 300;
+    LAMPS = portrait
+      ? [{ x: 150, y: 92 }, { x: 320, y: 78 }, { x: 580, y: 78 }, { x: 750, y: 92 }]
+      : [{ x: 170, y: 40 }, { x: 330, y: 34 }, { x: 640, y: 34 }, { x: 810, y: 44 }];
+    buildBackdrop();
+  }
   cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
+  /* Sideways on a phone the HUD floats over the top of the canvas, so the neon sign
+     has to sit below it or the SHIFT chip lands on the wordmark. */
+  SHORT = !PORTRAIT && cv.clientHeight <= 430;
+  TS = clamp(cv.clientWidth ? W * 11 / (13 * cv.clientWidth) : 1, 1, 2.4);
 }
 addEventListener('resize', fit);
 let last = performance.now();
@@ -1070,7 +1510,7 @@ function loop(now){
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   update(dt); draw(); requestAnimationFrame(loop);
 }
-fit(); buildBackdrop(); applyLang(); showMenu(); requestAnimationFrame(loop);
+fit(); buildBackdrop(); applyLang(); showMenu(); setLives(); setMutedLabel(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
