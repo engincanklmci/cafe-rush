@@ -3,6 +3,21 @@
 All notable changes to this project are documented in this file.
 Sections follow Conventional Commit types; versions follow SemVer.
 
+## v1.3.1 — 2026-12-11
+
+### Added
+
+* <kbd>Esc</kbd> is a real back button: it closes the leaderboard, steps out of the how-to card, and toggles the pause — the same step the visible button on that panel takes. Android ships this key from the system bar, so the phone build inherits a working back stack instead of dropping the player out of a live shift
+* <kbd>Esc</kbd> deliberately does nothing on the menu and on the shift report, which is the signal the APK wrapper reads to let the OS close the app
+
+### Fixed
+
+* the README has advertised <kbd>?</kbd> as the how-to-play key since the first release; nothing handled it. It opens the card now, and <kbd>Esc</kbd> walks back to wherever it was opened from
+
+### Verified
+
+* `node tools/shots-cafe.cjs` — five viewports × the whole back stack: `{"scores":"menu","qmark":"menu","play":"pause","paused":"play","help":"play","over":"over"}`, `HATALAR: yok`
+
 ## v1.3.0 — 2026-12-11
 
 Changes since `v1.2.0`.

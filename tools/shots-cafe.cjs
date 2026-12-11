@@ -403,6 +403,35 @@ const VIEWPORTS = [
     if (!b.note) errors.push('BOARD: honesty label missing ' + bd);
     if (b.ovf > 4) errors.push(`BOARD: scrolls ${b.ovf}px at ${name}`);
 
+    /* Back stack, walked with the key Android actually sends. The system bar, the browser
+       gesture and a keyboard player all arrive as Escape, so each panel has to answer with
+       the same step its own button offers. Escape at the menu and at game over stays silent
+       on purpose: that is the signal the APK wrapper reads to let the OS close the app. */
+    const esc = () => ev(`(function(){ dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); return S.mode; })()`);
+    const W = {};
+    W.scores = await esc();
+    await waitUntil("S.mode === 'menu'", 1200);
+    await ev(`(function(){ dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true})); })()`);
+    await waitUntil("S.mode === 'help'", 1200);
+    W.qmark = await esc();
+    await ev(`document.querySelector('[data-act=\"start\"]').click()`);
+    await waitUntil("S.mode === 'play'", 1500);
+    W.play = await esc();
+    W.paused = await esc();
+    await ev(`document.getElementById('bHelp').click()`);
+    await waitUntil("S.mode === 'help'", 1200);
+    W.help = await esc();
+    await ev(`(function(){ S.mode='play'; S.score=1500; gameOver(); showOver(); })()`);
+    await waitUntil("S.mode === 'over'", 1200);
+    W.over = await esc();
+    console.log(name, 'escape', JSON.stringify(W));
+    if (W.scores !== 'menu') errors.push('ESC-BOARD: ' + JSON.stringify(W));
+    if (W.qmark !== 'menu') errors.push('QMARK-HELP: ' + JSON.stringify(W));
+    if (W.play !== 'pause') errors.push('ESC-PAUSE: ' + JSON.stringify(W));
+    if (W.paused !== 'play') errors.push('ESC-RESUME: ' + JSON.stringify(W));
+    if (W.help !== 'play') errors.push('ESC-HELP: ' + JSON.stringify(W));
+    if (W.over !== 'over') errors.push('ESC-OVER: ' + JSON.stringify(W));
+
     /* The audio graph is the half of the polish no screenshot can show, so it gets the
        same treatment: fire every cue and prove the clock and the pad actually run. */
     if (name === 'desktop') {

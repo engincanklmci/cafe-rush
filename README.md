@@ -65,6 +65,7 @@ never makes a network request.
 | Input | Action |
 | --- | --- |
 | <kbd>1</kbd>–<kbd>5</kbd> / tap | Serve that item |
+| <kbd>Esc</kbd> / ⬅ | Step back out of a panel; pauses the shift |
 | <kbd>P</kbd> / ⏸ | Pause |
 | <kbd>M</kbd> / 🔊 | Mute the synthesised soundtrack |
 | <kbd>Space</kbd> | Slow-mo (needs the *Deep Breath* upgrade) |
@@ -223,7 +224,7 @@ Sesler `AudioContext` ile çalışma anında üretilir, grafikler tek bir `<canv
 ingilizce ve türkçe; sağ üstteki **EN** düğmesiyle (veya <kbd>L</kbd>) anında değişir. Skorun, rekorların ve
 tercihlerin yalnızca cihazında `localStorage` içinde tutulur — hiçbir veri dışarı gitmez.
 
-Klavyeyle de tamamen oynanabilir: <kbd>1</kbd>–<kbd>5</kbd> servis, <kbd>P</kbd> duraklat, <kbd>M</kbd>
+Klavyeyle de tamamen oynanabilir: <kbd>1</kbd>–<kbd>5</kbd> servis, <kbd>Esc</kbd> geri, <kbd>P</kbd> duraklat, <kbd>M</kbd>
 sessiz, <kbd>Space</kbd> yavaş çekim. Hareket hassasiyetin varsa menüdeki **Hareket: az** düğmesi ekran
 sarsıntılarını ve partikülleri kapatır.
 

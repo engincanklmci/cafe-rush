@@ -283,7 +283,7 @@ const L = {
   en: {
     tagline:'a one-button cozy arcade game · zero dependencies',
     blurb:'Customers slide up to the counter with an order. Tap the matching item before their patience runs out. Right orders build a combo; a wrong tap breaks it. Spend coins between shifts on upgrades that actually change the run.',
-    controls:'Controls', keysRow:'P pause · M mute · Space slow-mo', best:'Best',
+    controls:'Controls', keysRow:'Esc back · P pause · M mute · Space slow-mo', best:'Best',
     allTime:'{n} served all-time', start:'Start shift', highScores:'High scores',
     motionFull:'Motion: full', motionReduced:'Motion: reduced', how:'How to play',
     madeBy:'one person, one coffee · source on GitHub',
@@ -308,7 +308,7 @@ const L = {
   tr: {
     tagline:'tek tuşlu rahat bir arcade oyunu · sıfır bağımlılık',
     blurb:'Müşteriler siparişleriyle tezgâhın önüne geliyor. Sabırları tükenmeden doğru ürüne dokun. Doğru sipariş komboyu büyütür, yanlış dokunuş komboyu sıfırlar. Vardiya arasında kazandığın coinleri gerçekten işe yarayan geliştirmelere harca.',
-    controls:'Kontroller', keysRow:'P duraklat · M sessiz · Space yavaşlat', best:'Rekor',
+    controls:'Kontroller', keysRow:'Esc geri · P duraklat · M sessiz · Space yavaşlat', best:'Rekor',
     allTime:'toplam {n} servis', start:'Vardiyaya başla', highScores:'Rekorlar',
     motionFull:'Hareket: tam', motionReduced:'Hareket: az', how:'Nasıl oynanır',
     madeBy:'tek kişi, bir kahve · kaynak GitHub\'da',
@@ -1578,6 +1578,16 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'm') { S.muted = !S.muted; save.muted = S.muted; store.write(save); setMutedLabel(); applyMuteGain(); return; }
   if (k === 'p' && (S.mode === 'play' || S.mode === 'pause')) { togglePause(); return; }
+  /* Escape is the only "go back" a phone user has: Android maps the system bar and the
+     browser back gesture to it. Every branch walks to the panel the card already offers a
+     button for, so there is never a second navigation model to keep in sync. */
+  if (k === 'escape') {
+    if (S.mode === 'play' || S.mode === 'pause') togglePause();
+    else if (S.mode === 'help') backFromHelp();
+    else if (S.mode === 'scores') showMenu();
+    return;
+  }
+  if (k === '?' && (S.mode === 'menu' || S.mode === 'play' || S.mode === 'pause')) { showHelp(); return; }
   if (k === 'l') { lang = lang === 'en' ? 'tr' : 'en'; applyLang(); return; }
   if (S.mode === 'menu' && (k === 'enter' || k === ' ')) { startRun(); return; }
   if (S.mode === 'play') {
