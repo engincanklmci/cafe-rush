@@ -50,6 +50,10 @@ never makes a network request.
 - **Patience is a ring.** Each order bubble carries a countdown that turns green → amber → red.
 - **Three customer types.** Normal, **golden** (3× tip) and **rush** (1.8× pay, much less patience).
 - **Combo multiplier.** Consecutive correct serves raise it; a wrong tap resets it to x1.
+- **Five flawless-streak milestones.** At **5 / 10 / 18 / 28 / 40** in a row the run is named — *Steady Hand*,
+  *In the Zone*, *Rush Hour*, *No Spill*, *Gold Barista* — and each rung is louder and warmer than the last:
+  a new voice in the cue, a wider screen flash, a longer hold on the counter glow. The chip in the HUD carries
+  the name so a bystander can see how deep the streak is.
 - **Six upgrades, drawn three at a time.** Comfy Queue, Charm School, Regulars, Auto-Barista, Extra Shift,
   Deep Breath. Levels change the cost curve, so no two runs shop the same way.
 - **Slow-mo as an escape valve.** Buy *Deep Breath*, press <kbd>Space</kbd>, get three seconds of calm.
@@ -76,9 +80,11 @@ never makes a network request.
 A single file, but not a single blob. It is organised into nine labelled sections you can read top to
 bottom: `language`, `audio`, `helpers`, `customers`, `flow`, `drawing`, `overlays`, `input`, `boot`.
 
-**Rendering.** One `<canvas>` with a fixed 960×540 logical scene. `setTransform(cv.width / W, 0, 0,
-cv.height / H, 0, 0)` maps logical units onto whatever the element actually is, so the art is authored once
-and scaled to any display. The stage keeps a strict 16:9 box and is measured by the browser, not the code.
+**Rendering.** One `<canvas>`, two design spaces. Sideways the room is the original **960×540**; held upright
+it is rebuilt as **900×1280**, with the counter moved down and the drink chips grown to thumb size. A single
+`matchMedia('(orientation: portrait)')` query drives both the canvas geometry and the CSS, so the two can never
+disagree. `setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0)` maps logical units onto whatever the element
+actually is, so the art is authored once per room and scaled to any display.
 
 **The room is painted once.** Wall, shelving, menu board, hanging plants and counter planks go into an
 offscreen canvas at boot; every frame blits that layer and only redraws what moves — lamp glow, steam,
@@ -89,13 +95,19 @@ glasses, hat and height. The queue looks different every run and stays stable wh
 without a single image file.
 
 **Layout.** The HTML overlay lives inside a CSS **container** (`container-type: size`), so every font size,
-padding and card margin is expressed in `cqh` / `cqw`. Two container queries shrink the menu and shop cards
-on short stages — the text scales with the *game area*, not the browser window, which is why the same file
-looks right on a 27" monitor and a phone in landscape.
+padding and card margin is expressed in `cqh` / `cqw`. The text scales with the *game area*, not the browser
+window, which is why the same file looks right on a 27" monitor and a phone in landscape. In portrait the HUD
+leaves the play field entirely and becomes a row above the room. Touch targets never fall below **44 px**
+(`pointer:coarse` plus a short-landscape override), the HUD and hint respect `env(safe-area-inset-*)`, and the
+wall sign ducks to 40% during a shift so the order bubbles own the upper field.
 
-**Audio.** Nothing is loaded. Every sound is synthesised at runtime with `AudioContext`: oscillator tones
-with exponential ramps for serves and coins, a filtered noise buffer for the walk-out thud, and an
-eight-note bass sequencer driving the shop groove. Muting stops the scheduler, not just the gain.
+**Audio.** Nothing is loaded. Every sound is synthesised at runtime with `AudioContext`: a filtered noise
+buffer for the steam wand, partial stacks for the cups, and an eight-note bass sequencer over a detuned pad
+for the groove. Everything shares one bus that runs through a `DynamicsCompressor` into the master gain, and a
+stereo **impulse response generated at boot** feeds a `ConvolverNode` so the room has a size. Cues are dropped
+rather than queued until a real gesture unlocks the context — a suspended clock would park them all on one
+frozen sample and release them as a single burst. Muting ramps the bus to zero *and* stops the scheduler from
+writing any new voice.
 
 **Game feel.** Hit-stop on mistakes, screen shake on a lost life, cubic ease-out trays flying to the
 counter, confetti bursts scaled by combo, floating score text, and a slow-mo tint. All of it collapses to a
@@ -113,7 +125,7 @@ There is no account and no server. Everything you toggle lives in one `localStor
 | Field | Written by | Note |
 | --- | --- | --- |
 | `lang` | the **EN / TR** button | swaps the whole interface, not just labels |
-| `muted` | <kbd>M</kbd> or 🔊 | muting stops the sequencer, not only the gain |
+| `muted` | <kbd>M</kbd> or the **Sound** button | zero new voices are scheduled while muted |
 | `reduced` | the **Motion** button | `null` means "follow `prefers-reduced-motion`" |
 | `best`, `scores` | every finished run | top eight by score, each with the shift you reached |
 | `totalServed` | every correct serve | lifetime customers across all runs |
@@ -123,6 +135,8 @@ Clearing the site's storage resets the game completely — nothing is mirrored a
 ## ♿ Accessibility notes
 
 - Keyboard-only playable; every pointer action has a key equivalent.
+- The interface is fully bilingual — including the HUD counters, the milestone names and the button row, not
+  just the cards.
 - `prefers-reduced-motion` is honoured on first load and can be toggled in the menu at any time.
 - Colour is never the only signal: patience uses ring geometry *and* colour, customer types use shape *and*
   colour.
@@ -132,10 +146,21 @@ Clearing the site's storage resets the game completely — nothing is mirrored a
 
 ```
 cafe-rush/
-├── index.html        the entire game (markup + CSS + JS, ~1,070 lines)
+├── index.html        the entire game (markup + CSS + JS, ~1,570 lines)
 ├── docs/             screenshots used by this README
-├── .github/FUNDING.yml
+├── tools/            headless-Chrome QA: 5 viewports, audio graph, localisation, docs shots
+├── .github/          quality workflow + FUNDING.yml
 └── LICENSE           MIT
+```
+
+`tools/shots-cafe.cjs` boots the file in headless Chrome at 390×844, 844×390, 360×640, 1024×768 and 1440×900
+with touch emulation on, then asserts the things a screenshot cannot: no horizontal overflow, nothing scrolled
+off the page, a 44 px floor on every tap target, a milestone that only fires through the real
+`serve() → tray → completeServe()` path, a running `AudioContext` clock, and a HUD that actually changes language.
+
+```bash
+node tools/shots-cafe.cjs        # five viewports + audio + localisation
+DOCS=1 node tools/shots-cafe.cjs # regenerate every screenshot in this README
 ```
 
 ## 🛣 Roadmap
