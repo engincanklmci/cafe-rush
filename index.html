@@ -72,6 +72,18 @@
   table{margin:1em auto;border-collapse:collapse;font-size:clamp(11px,3.6cqh,16px)}
   td{padding:.3em .9em;opacity:.85}
   td:first-child{text-align:right;font-weight:700;color:var(--amber)}
+  /* The rank badge is a faceted mark, not an emoji: it survives every font stack and
+     takes the colour of the rung the player actually reached. */
+  .rk{display:inline-block;width:.6em;height:.6em;border-radius:2px;transform:rotate(45deg);
+      margin-right:.45em;vertical-align:1px;flex:0 0 auto}
+  .rank{display:flex;align-items:center;justify-content:center;gap:.1em;margin:.1em 0 .5em;
+        font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:clamp(12px,4cqh,20px)}
+  .board td,.board th{padding:.22em .6em}
+  .board th{font-weight:400;letter-spacing:.12em;text-transform:uppercase;font-size:.72em;opacity:.5;text-align:right}
+  .board td{text-align:right;font-variant-numeric:tabular-nums}
+  .board td:first-child{text-align:center}
+  .board td:nth-child(2){color:var(--amber);font-weight:700}
+  .up{color:var(--good);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:clamp(11px,3.4cqh,15px);margin:.1em 0 .4em}
   .keys{display:inline-flex;gap:.35em;align-items:center;opacity:.75;font-size:clamp(10px,3cqh,14px)}
   kbd{background:rgba(246,233,215,.12);border:1px solid rgba(246,233,215,.22);border-bottom-width:2px;border-radius:6px;padding:.1em .45em;font:inherit;font-weight:700}
   .split{display:flex;gap:1.4em;justify-content:center;flex-wrap:wrap;margin-top:.8em;text-align:left}
@@ -252,7 +264,7 @@ const UPGRADES = [
 const S = {
   mode:'menu', score:0, coins:0, combo:0, best:0, wave:1, lives:3, lifeCap:3,
   served:0, missed:0, totalServed:0, shake:0, hitstop:0, t:0, spawnIn:1.2, flash:0, bad:0,
-  customers:[], trays:[], parts:[], floats:[], steam:[], autoCount:0, slowmo:0, slowmoCharges:0,
+  customers:[], trays:[], parts:[], floats:[], steam:[], autoCount:0, slowmo:0, slowmoCharges:0, runT:0,
   lv:{}, reduced:false, muted:false, banner:null,
 };
 ITEMS.forEach(i => S.lv[i.id] = 0);
@@ -279,6 +291,10 @@ const L = {
     credits:'design, code & art by one person · AI tooling helped with boilerplate and test passes',
     hint:'tap a drink to serve the matching customer · 1-5 keys work too',
     kScore:'Score', kTips:'Tips', kShift:'Shift',
+    lblTime:'time', lblDate:'date', lblRank:'rank', lblNext:'{n} more to {r}', lblMaxed:'top rank on this device',
+    lblRecords:'longest shift {w} · most served {v} · longest run {m}',
+    localNote:'the board lives in this browser only — nothing is uploaded',
+    promoted:'promoted to {r}',
     btnHelp:'Help', btnPause:'Pause', soundOn:'Sound on', soundOff:'Sound off',
     shiftCleared:'Shift {n} cleared', clockIn:'Clock in for shift {n}', needCoins:'needs {n} tips', level:'Lv',
     bannerShift:'SHIFT {n}', bannerSub:'the queue is getting longer', lastCall:'Last call', newBest:'New personal best',
@@ -300,6 +316,11 @@ const L = {
     credits:'tasarım, kod ve görseller tek kişiden · yapay zekâ araçları tekrarlı kod ve test turunda yardım etti',
     hint:'doğru müşteriyi servis etmek için bir içeceğe dokun · 1-5 tuşları da çalışır',
     kScore:'Puan', kTips:'Bahşiş', kShift:'Vardiya',
+    lblTime:'süre', lblDate:'tarih', lblRank:'rütbe', lblNext:'{r} için {n} puan',
+    lblMaxed:'bu cihazdaki en yüksek rütbe',
+    lblRecords:'en uzun vardiya {w} · en çok servis {v} · en uzun süre {m}',
+    localNote:'tablo yalnızca bu tarayıcıda tutulur — hiçbir şey yüklenmez',
+    promoted:'{r} rütbesine yükseldin',
     btnHelp:'Yardım', btnPause:'Duraklat', soundOn:'Ses açık', soundOff:'Ses kapalı',
     shiftCleared:'{n}. vardiya bitti', clockIn:'{n}. vardiyaya geç', needCoins:'{n} bahşiş gerekli', level:'sv',
     bannerShift:'VARDİYA {n}', bannerSub:'sıra gitgide uzuyor', lastCall:'Son çağrı', newBest:'Yeni rekorun',
@@ -420,10 +441,10 @@ const panOf = () => (((++voiceCount) % 5) - 2) * 0.13;
 
 /* The cup being tapped: an inharmonic three-partial stack plus a 6 ms noise
    transient. A sine alone is a beep; the detuned partials are ceramic. */
-function cup(freq, bright){
+function cup(freq, bright, delay){
   if (S.muted) return;
   const a = ac(); if (!a) return;
-  const t = a.currentTime;
+  const t = a.currentTime + (delay || 0);
   const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.8;
   lp.frequency.setValueAtTime(bright ? 5200 : 4200, t);
   lp.frequency.exponentialRampToValueAtTime(bright ? 1600 : 1200, t + 0.22);
@@ -477,10 +498,10 @@ function steam(dur, gain, from, to){
 }
 
 /* Kept for the miss/leave voices: a filtered body tone that can slide. */
-function tone(freq, dur, type, gain, slide){
+function tone(freq, dur, type, gain, slide, delay){
   if (S.muted) return;
   const a = ac(); if (!a) return;
-  const t = a.currentTime;
+  const t = a.currentTime + (delay || 0);
   const o = a.createOscillator(), g = a.createGain();
   const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7;
   lp.frequency.setValueAtTime(Math.min(9000, freq * 6), t);
@@ -500,10 +521,10 @@ function noise(dur, gain, hp){
 
 /* Coin: two inharmonic sines a fifth-plus apart, the second one dying faster.
    A square wave at 1180 Hz is the sound of a browser test fixture. */
-function bell(freq){
+function bell(freq, delay){
   if (S.muted) return;
   const a = ac(); if (!a) return;
-  const t = a.currentTime;
+  const t = a.currentTime + (delay || 0);
   [[1, 0.09, 0.34], [2.41, 0.05, 0.16]].forEach(([r, g, d]) => {
     const o = a.createOscillator(), v = a.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(freq * r, t);
@@ -553,13 +574,13 @@ const sfx = {
     cup(392 * Math.pow(2, s / 12), n > 3);
     if (n > 7) bell(1046);
   },
-  coin(){ bell(1318); setTimeout(() => bell(1760), 60); },
+  coin(){ bell(1318); bell(1760, 0.06); },
   bad(){ tone(174, 0.26, 'sawtooth', 0.13, 0.55); steam(0.18, 0.05, 380, 1500); },
   leave(){ tone(294, 0.34, 'sine', 0.11, 0.52); },
-  wave(){ [0, 92, 184, 300].forEach((d, i) => setTimeout(() => cup([523, 659, 784, 1046][i], true), d)); },
+  wave(){ [523, 659, 784, 1046].forEach((f, i) => cup(f, true, i * 0.092)); },
   click(){ cup(880, false); },
-  buy(){ cup(659, true); setTimeout(() => bell(1318), 90); },
-  over(){ [523, 440, 349, 262].forEach((f, i) => setTimeout(() => tone(f, 0.36, 'triangle', 0.13), i * 152)); },
+  buy(){ cup(659, true); bell(1318, 0.09); },
+  over(){ [523, 440, 349, 262].forEach((f, i) => tone(f, 0.36, 'triangle', 0.13, 0, i * 0.152)); },
 };
 
 const BASS = [110, 110, 147, 110, 165, 110, 147, 98];
@@ -676,6 +697,23 @@ const RUSH_TIERS = [
 function tierName(T){ return (lang === 'tr' && T.nameTr) ? T.nameTr : T.name; }
 function tierFor(combo){ let t = 0; for (let i = 0; i < RUSH_TIERS.length; i++) if (combo >= RUSH_TIERS[i].at) t = i + 1; return t; }
 
+/* The ladder a finished shift places you on. Named ranks make the leaderboard readable
+   at a glance and give the next run a title to take rather than a number to nudge. */
+const RANKS = [
+  { at: 0,    name: 'NEW HIRE',    nameTr: 'ÇIRAK',        col: '#8d8073' },
+  { at: 500,  name: 'BARISTA',     nameTr: 'BARİSTA',      col: '#7fb069' },
+  { at: 1200, name: 'HEAD BARISTA',nameTr: 'BAŞ BARİSTA',  col: '#7aa7c7' },
+  { at: 2200, name: 'SHIFT LEAD',  nameTr: 'VARDİYA AMİRİ',col: '#f27d9f' },
+  { at: 3500, name: 'CO-OWNER',    nameTr: 'ORTAK',        col: '#e8b04b' },
+  { at: 5200, name: 'LEGEND',      nameTr: 'EFSANE',       col: '#f6e9d7' },
+];
+function rankFor(score){ let r = RANKS[0]; for (const x of RANKS) if (score >= x.at) r = x; return r; }
+function rankName(r){ return (lang === 'tr' && r.nameTr) ? r.nameTr : r.name; }
+/* mm:ss without toLocaleString: the locale decides whether 90 seconds is "1:30",
+   "01:30" or "90 s", and a leaderboard column has to be one of those. */
+function clock(sec){ const m = Math.floor(sec / 60), r = Math.round(sec % 60); return m + ':' + (r < 10 ? '0' : '') + r; }
+function dayOf(ms){ const d = new Date(ms); return d.getDate() + '.' + (d.getMonth() + 1); }
+
 function float(text, x, y, color, size){ S.floats.push({ text, x, y, color: color || '#f6e9d7', size: size || 26, life: 1, vy: -46 }); }
 function burst(x, y, color, n, spread){
   if (S.reduced) n = Math.ceil(n / 3);
@@ -780,19 +818,30 @@ function losePatience(c){
 
 /* ---------- flow ---------- */
 function startRun(){
-  Object.assign(S, { mode:'play', score:0, coins:0, combo:0, bestCombo:0, wave:1, lives:3, lifeCap:3, served:0, missed:0, totalServed:0, spawnIn:1.0, slowmoCharges:(S.lv.slowmo||0) });
+  Object.assign(S, { mode:'play', score:0, coins:0, combo:0, bestCombo:0, wave:1, lives:3, lifeCap:3, served:0, missed:0, totalServed:0, runT:0, spawnIn:1.0, slowmoCharges:(S.lv.slowmo||0) });
   S.customers = []; S.trays = []; S.parts = []; S.floats = []; S.lv = {}; UPGRADES.forEach(u => S.lv[u.id] = 0);
   ui.score.textContent = '0'; ui.coins.textContent = '0'; ui.combo.textContent = 'x1'; ui.wave.textContent = '1';
   S.tier = 0; S.tierHold = 0; S.tierGlow = 0; setTierLabel();
   setLives(); overlayOff(); music(true); banner(tf('bannerShift', { n: 1 }));
 }
+/* The card is deferred a beat so the death animation can play, but an uncancelled
+   timer repaints over whatever screen the player reached in the meantime — the shop,
+   a new shift, the leaderboard. Every card render cancels it. */
+let overTimer = null;
 function gameOver(){
   S.mode = 'over'; music(false); sfx.over();
+  if (overTimer) clearTimeout(overTimer);
   save.totalServed = (save.totalServed || 0) + S.totalServed;
+  const before = rankFor(save.best || 0);
   save.best = Math.max(save.best || 0, S.score);
-  save.scores = [...(save.scores || []), { s:S.score, w:S.wave, d:Date.now() }].sort((a,b) => b.s - a.s).slice(0, 8);
+  S.promoted = S.score > 0 && rankFor(S.score).at > before.at;
+  const run = { s:S.score, w:S.wave, d:Date.now(), c:S.bestCombo || 1, t:Math.round(S.runT || 0), v:S.totalServed };
+  save.scores = [...(save.scores || []), run].sort((a,b) => b.s - a.s).slice(0, 10);
+  save.longest = Math.max(save.longest || 0, S.wave);
+  save.mostServed = Math.max(save.mostServed || 0, S.totalServed);
+  save.longestRun = Math.max(save.longestRun || 0, run.t);
   store.write(save);
-  setTimeout(() => showOver(), 700);
+  overTimer = setTimeout(() => { overTimer = null; showOver(); }, 700);
 }
 function nextWave(){
   S.wave++; S.mode = 'shop'; music(false); sfx.wave();
@@ -805,6 +854,9 @@ function banner(text){ S.banner = { text, life: 1 }; }
 
 function update(dt){
   S.t += dt;
+  /* Wall-clock seconds spent actually playing, so a run that survived six shifts is
+     distinguishable from one that scored the same in two. Paused time is excluded. */
+  if (S.mode === 'play') S.runT = (S.runT || 0) + dt;
   if (S.hitstop > 0) { S.hitstop -= dt; return; }
   S.shake *= Math.pow(0.02, dt);
   S.flash = Math.max(0, S.flash - dt * 2.6);
@@ -1380,7 +1432,10 @@ function draw(){
 }
 
 /* ---------- overlays ---------- */
-function overlayOn(html){ ui.card.innerHTML = html; ui.overlay.classList.add('on'); }
+function overlayOn(html){
+  if (overTimer) { clearTimeout(overTimer); overTimer = null; }
+  ui.card.innerHTML = html; ui.overlay.classList.add('on');
+}
 function overlayOff(){ ui.overlay.classList.remove('on'); }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
 
@@ -1393,7 +1448,8 @@ function showMenu(){
     <p>${t('blurb')}</p>
     <div class="split">
       <div><span class="sub">${t('controls')}</span><br><span class="keys"><kbd>1</kbd>–<kbd>5</kbd></span><br><span class="keys">${t('keysRow')}</span></div>
-      <div><span class="sub">${t('best')}</span><br><b style="font-size:1.5em;color:var(--amber)">${best}</b><br><span class="keys">${tf('allTime', { n: save.totalServed || 0 })}</span></div>
+      <div><span class="sub">${t('best')}</span><br><b style="font-size:1.5em;color:var(--amber)">${best}</b><br>
+        <span class="keys">${best ? rankLine(rankFor(best)) : tf('allTime', { n: save.totalServed || 0 })}</span></div>
     </div>
     <div class="row"><button class="btn" data-act="start">${t('start')}</button>
     ${best ? `<button class="btn ghost" data-act="scores">${t('highScores')}</button>` : ''}
@@ -1420,10 +1476,14 @@ function showShop(){
 }
 function showOver(){
   const isBest = S.score >= (save.best || 0) && S.score > 0;
+  const rk = rankFor(S.score);
   overlayOn(`
     <h2>${isBest ? t('newBest') : t('lastCall')}</h2>
     <h1 style="color:var(--amber)">${S.score}</h1>
+    <p class="rank" style="color:${rk.col}"><i class="rk" style="background:${rk.col}"></i>${rankName(rk)}</p>
+    ${S.promoted ? `<p class="up">${tf('promoted', { r: rankName(rk) })}</p>` : ''}
     <table>
+      <tr><td>${t('lblTime')}</td><td>${clock(S.runT || 0)}</td></tr>
       <tr><td>${t('lblShift')}</td><td>${S.wave}</td></tr>
       <tr><td>${t('lblServed')}</td><td>${S.totalServed}</td></tr>
       <tr><td>${t('lblCombo')}</td><td>x${S.bestCombo || 1}</td></tr>
@@ -1435,11 +1495,23 @@ function showOver(){
     <button class="btn ghost" data-act="menu">${t('menu')}</button></div>
     <p class="sub" style="margin-top:1.2em">${t('feedback')}</p>`);
 }
+function rankLine(r){ return `<span class="rank" style="justify-content:flex-start;color:${r.col}"><i class="rk" style="background:${r.col}"></i>${rankName(r)}</span>`; }
 function showScores(){
   S.mode = 'scores';
-  const rows = (save.scores || []).map((r, i) => `<tr><td>${i + 1}</td><td>${r.s} · ${t('lblShift')} ${r.w}</td></tr>`).join('');
-  overlayOn(`<h2>${t('highScores')}</h2>${rows ? `<table>${rows}</table>` : `<p>${t('noRuns')}</p>`}
-    <div class="row"><button class="btn" data-act="menu">${t('back')}</button></div>`);
+  const list = save.scores || [];
+  const best = save.best || 0;
+  const rk = rankFor(best);
+  const next = RANKS.find(r => r.at > best);
+  const head = `<tr><th>#</th><th>${t('kScore')}</th><th>${t('kShift')}</th><th>${t('lblCombo')}</th><th>${t('lblTime')}</th><th>${t('lblDate')}</th></tr>`;
+  const rows = list.map((r, i) => `<tr><td>${i + 1}</td><td>${r.s}</td><td>${r.w}</td><td>x${r.c || 1}</td><td>${r.t ? clock(r.t) : '—'}</td><td>${r.d ? dayOf(r.d) : '—'}</td></tr>`).join('');
+  overlayOn(`<h2>${t('highScores')}</h2>
+    <p class="rank" style="color:${rk.col}"><i class="rk" style="background:${rk.col}"></i>${rankName(rk)}</p>
+    <p class="sub">${next ? tf('lblNext', { n: next.at - best, r: rankName(next) }) : t('lblMaxed')}</p>
+    ${rows ? `<table class="board">${head}${rows}</table>` : `<p>${t('noRuns')}</p>`}
+    ${list.length > 1 ? `<p class="sub">${tf('lblRecords', { w: save.longest || 0, v: save.mostServed || 0, m: clock(save.longestRun || 0) })}</p>` : ''}
+    <p class="sub" style="opacity:.55">${t('localNote')}</p>
+    <div class="row"><button class="btn" data-act="start">${t('start')}</button>
+    <button class="btn ghost" data-act="menu">${t('back')}</button></div>`);
 }
 function showHelp(){
   const from = (S.mode === 'pause' || S.mode === 'play') ? 'play' : 'menu';

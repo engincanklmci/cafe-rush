@@ -195,10 +195,29 @@ const VIEWPORTS = [
     /* The start banner says SHIFT 1 while the seeded HUD says 3, which reads as a bug. */
     /* gameOver defers its card by 700 ms and headless freezes background timers, so the
        card is rendered here through the same function the timer calls. */
-    await ev("S.mode = 'play'; gameOver(); showOver(); S.banner = null;");
+    /* A one-row leaderboard documents nothing. Seed the runs a player would actually
+       have behind them, from the same shape gameOver() writes. */
+    await ev(`(function(){
+      var D = 86400000, now = Date.now();
+      save.best = 1180; save.totalServed = 214;
+      save.scores = [
+        { s: 1180, w: 4, d: now - D * 2, c: 19, t: 112, v: 31 },
+        { s: 940,  w: 3, d: now - D * 4, c: 12, t: 78,  v: 24 },
+        { s: 610,  w: 3, d: now - D * 5, c: 8,  t: 61,  v: 17 },
+        { s: 380,  w: 2, d: now - D * 9, c: 6,  t: 44,  v: 11 }
+      ];
+      save.longest = 4; save.mostServed = 31; save.longestRun = 112;
+      S.mode = 'play'; S.score = 1240; S.runT = 104; S.bestCombo = 21; S.totalServed = 34; S.wave = 4; S.missed = 3;
+      gameOver(); showOver(); S.banner = null;
+    })()`);
     await waitUntil("!!document.querySelector('[data-act=\"anotherShift\"]')", 2000);
     console.log('  over state', await ev("S.mode + ' | ' + document.getElementById('card').textContent.replace(/\\s+/g,' ').slice(0,46)"));
     await dshot('gameover.png');
+
+    /* The hall of fame is a selling point, so it gets a frame of its own. */
+    await ev("document.querySelector('[data-act=\"scores\"]').click();");
+    await waitUntil("S.mode === 'scores'", 2000);
+    await dshot('board.png');
 
     /* The social card is the one frame that has to sell the game, so it gets a real
        milestone serve rather than a posed overlay. */
@@ -339,6 +358,51 @@ const VIEWPORTS = [
     if (resA.combo !== 18) console.log('  !! combo 18 olmali, ' + resA.combo + '');
     if (resA.tier !== 3 || !resA.chipShown) console.log('  !! tier çipi devrede degil');
 
+    /* The hall of fame has to be written by an actual run. A hand-pasted table would
+       prove nothing about the gameOver -> store -> showScores path. */
+    await ev(`(function(){
+      save.best = 0; save.scores = [
+        { s: 940, w: 3, d: Date.now() - 86400000, c: 11, t: 63, v: 21 },
+        { s: 610, w: 2, d: Date.now() - 172800000, c: 7, t: 41, v: 14 }
+      ]; save.longest = 3; save.mostServed = 21; save.longestRun = 63;
+      S.mode = 'play'; S.score = 1500; S.runT = 95; S.bestCombo = 21; S.totalServed = 30; S.wave = 4; S.coins = 46;
+      gameOver(); showOver(); S.banner = null;
+    })()`);
+    await waitUntil("!!document.querySelector('[data-act=\"scores\"]')", 2000);
+    await shot('over');
+    const ov = await ev(`JSON.stringify({
+      rank: (document.querySelector('.rank') || {}).textContent || '',
+      promoted: !!(document.querySelector('.up') || {}).textContent,
+      rows: document.querySelectorAll('#card table tr').length,
+      time: document.querySelectorAll('#card table td')[1].textContent
+    })`);
+    console.log(name, 'over', ov);
+    const o = JSON.parse(ov || '{}');
+    if (!/HEAD BARISTA/.test(o.rank || '')) errors.push('RANK: ' + ov);
+    if (!o.promoted) errors.push('PROMOTE: ' + ov);
+
+    await ev(`document.querySelector('[data-act="scores"]').click()`);
+    await waitUntil("S.mode === 'scores'", 1500);
+    await shot('board');
+    const bd = await ev(`JSON.stringify({
+      cols: document.querySelectorAll('.board th').length,
+      rows: Math.round(document.querySelectorAll('.board td').length / 6),
+      stored: (JSON.parse(localStorage.getItem('cafe-rush-v1')).scores || []).length,
+      head: [].slice.call(document.querySelectorAll('.board th')).map(function(x){return x.textContent;}).join('|'),
+      first: (function(){ var tr = document.querySelectorAll('.board tr')[1];
+        return tr ? [].slice.call(tr.cells).map(function(x){ return x.textContent; }).join('|') : ''; })(),
+      note: document.getElementById('card').textContent.indexOf('nothing is uploaded') >= 0,
+      /* A sideways phone gives the card 390 pixels. A board that needs scrolling there is
+         a board nobody reads, and only this number says so. */
+      ovf: (function(){ var el = document.getElementById('overlay'); return el.scrollHeight - el.clientHeight; })(),
+      beyond: Math.round(document.getElementById('card').getBoundingClientRect().bottom - innerHeight)
+    })`);
+    console.log(name, 'board', bd);
+    const b = JSON.parse(bd || '{}');
+    if (b.cols !== 6 || b.rows !== 3 || b.stored !== 3) errors.push('BOARD: ' + bd);
+    if (!b.note) errors.push('BOARD: honesty label missing ' + bd);
+    if (b.ovf > 4) errors.push(`BOARD: scrolls ${b.ovf}px at ${name}`);
+
     /* The audio graph is the half of the polish no screenshot can show, so it gets the
        same treatment: fire every cue and prove the clock and the pad actually run. */
     if (name === 'desktop') {
@@ -347,22 +411,45 @@ const VIEWPORTS = [
       await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 4, y: 4, button: 'left', clickCount: 1, buttons: 1 });
       await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 4, y: 4, button: 'left', clickCount: 1 });
       await sleep(200);
-      const v0 = await ev('voiceCount');
-      await ev(`(function(){ music(true);
-        ['click','serve','coin','bad','leave','wave','buy','over'].forEach(function(k){ sfx[k](3); });
-        tierSound(3); })()`);
+      /* Per cue, counting real node creation rather than the pan helper. An arpeggio
+         scheduled on the audio clock builds its nodes synchronously, so this number
+         cannot depend on whether a JS timer happened to fire during the capture. */
+      const per = await ev(`(function(){ music(true);
+        var co = AC.createOscillator, cb = AC.createBufferSource, n = 0;
+        AC.createOscillator = function(){ n++; return co.apply(AC, arguments); };
+        AC.createBufferSource = function(){ n++; return cb.apply(AC, arguments); };
+        var out = {};
+        ['click','serve','coin','bad','leave','wave','buy','over'].forEach(function(k){
+          var b = n; sfx[k](3); out[k] = n - b; });
+        var b2 = n; tierSound(3); out.tier = n - b2;
+        var b3 = n; steam(0.2, 0.05, 400, 4000); out.steam = n - b3;
+        AC.createOscillator = co; AC.createBufferSource = cb;
+        return JSON.stringify(out); })()`);
+      console.log('cues', per);
+      const pc = JSON.parse(per || '{}');
+      ['click','serve','coin','bad','leave','wave','buy','over','tier','steam'].forEach(k => {
+        if (!(pc[k] > 0)) errors.push('SILENT CUE ' + k + ' -> ' + per);
+      });
+
       const t0 = await ev('Math.round(AC.currentTime * 1000) / 1000');
-      await sleep(500);
       const v1 = await ev('voiceCount');
-      /* The README promises muting stops the sequencer, not just the gain. */
-      await ev("S.muted = true; applyMuteGain(); music(true); sfx.serve(4); sfx.coin();");
-      await sleep(300);
+      /* Headless throttles intervals the way a backgrounded phone does, so wait for a
+         sequencer tick instead of assuming one landed inside a fixed sleep. */
+      const seqled = await waitUntil(`voiceCount > ${v1}`, 3000);
       const aud = await ev(`JSON.stringify({ state: AC && AC.state, clock: Math.round((AC.currentTime - ${t0}) * 100) / 100,
-        pad: !!padNodes, verb: !!verbIn, cues: ${v1} - ${v0}, afterMute: voiceCount - ${v1}, timer: !!musicTimer })`);
-      console.log('audio', aud);
+        pad: !!padNodes, verb: !!verbIn, timer: !!musicTimer, notes: voiceCount - ${v1} })`);
+      console.log('audio', aud, 'sequencer:', seqled);
       const r = JSON.parse(aud || '{}');
-      if (r.state !== 'running' || !(r.clock > 0.2) || !r.pad || !r.verb || !(r.cues >= 12)) errors.push('AUDIO: ' + aud);
-      if (r.afterMute !== 0) errors.push('MUTE: ' + aud);
+      if (r.state !== 'running' || !(r.clock > 0.2) || !r.pad || !r.verb || !r.timer) errors.push('AUDIO: ' + aud);
+      if (!seqled) errors.push('SEQ: no note scheduled within 3s ' + aud);
+
+      /* The README promises a muted game generates nothing, not merely nothing audible. */
+      await ev("S.muted = true; applyMuteGain(); music(true); sfx.serve(4); sfx.coin(); sfx.wave(); tierSound(3);");
+      const m0 = await ev('voiceCount');
+      await sleep(1200);
+      const afterMute = await ev(`voiceCount - ${m0}`);
+      if (afterMute !== 0) errors.push('MUTE: ' + afterMute + ' voices created while muted');
+      console.log('muted voices created:', afterMute);
       await ev('S.muted = false; applyMuteGain();');
 
       /* The overlay used to swap to Turkish while the HUD kept its English labels —

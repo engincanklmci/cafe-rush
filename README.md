@@ -50,6 +50,8 @@ never makes a network request.
 - **Patience is a ring.** Each order bubble carries a countdown that turns green → amber → red.
 - **Three customer types.** Normal, **golden** (3× tip) and **rush** (1.8× pay, much less patience).
 - **Combo multiplier.** Consecutive correct serves raise it; a wrong tap resets it to x1.
+- **Ranks to climb.** Your best score names you — New Hire through Legend — and the gap to the next rank is
+  printed on the board, so there is always one specific number to beat.
 - **Five flawless-streak milestones.** At **5 / 10 / 18 / 28 / 40** in a row the run is named — *Steady Hand*,
   *In the Zone*, *Rush Hour*, *No Spill*, *Gold Barista* — and each rung is louder and warmer than the last:
   a new voice in the cue, a wider screen flash, a longer hold on the counter glow. The chip in the HUD carries
@@ -74,6 +76,28 @@ never makes a network request.
 | Menu (EN) | Menu (TR) | Between shifts |
 | --- | --- | --- |
 | ![Menu](docs/menu-en.png) | ![Menü](docs/menu-tr.png) | ![Shop](docs/shop.png) |
+
+| Hall of fame | Shift report |
+| --- | --- |
+| ![Scores](docs/board.png) | ![Game over](docs/gameover.png) |
+
+### Ranks and the hall of fame
+
+Every finished shift is written to `localStorage` with its score, the shift you reached, your best combo,
+how long you actually played and the date. The top ten are shown on the board, and your best score decides
+your rank:
+
+| Score from | Rank | Türkçe |
+| --- | --- | --- |
+| 0 | New Hire | Çırak |
+| 500 | Barista | Barista |
+| 1 200 | Head Barista | Baş Barista |
+| 2 200 | Shift Lead | Vardiya Amiri |
+| 3 500 | Co-Owner | Ortak |
+| 5 200 | Legend | Efsane |
+
+The board is honest about its scope: it is **this device**, and the screen says so under the table. There is
+no server, so there is no global ranking — no fake "#1 in the world" anywhere in the interface.
 
 ## 🧠 What is actually going on inside
 
@@ -127,7 +151,8 @@ There is no account and no server. Everything you toggle lives in one `localStor
 | `lang` | the **EN / TR** button | swaps the whole interface, not just labels |
 | `muted` | <kbd>M</kbd> or the **Sound** button | zero new voices are scheduled while muted |
 | `reduced` | the **Motion** button | `null` means "follow `prefers-reduced-motion`" |
-| `best`, `scores` | every finished run | top eight by score, each with the shift you reached |
+| `best`, `scores` | every finished run | top ten by score, each with shift, best combo, play time and date |
+| `longest`, `mostServed`, `longestRun` | every finished run | the record strip under the board |
 | `totalServed` | every correct serve | lifetime customers across all runs |
 
 Clearing the site's storage resets the game completely — nothing is mirrored anywhere else.

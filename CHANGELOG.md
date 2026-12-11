@@ -3,6 +3,29 @@
 All notable changes to this project are documented in this file.
 Sections follow Conventional Commit types; versions follow SemVer.
 
+## v1.3.0 — 2026-12-11
+
+Changes since `v1.2.0`.
+
+### Added
+
+* hall of fame: every run is stored with its score, shift, best combo, play time and date, and the board renders the top ten with a record strip underneath
+* a named rank ladder (New Hire · Barista · Head Barista · Shift Lead · Co-Owner · Legend) driven by your best score, shown on the menu, the shift report and the board, with the exact gap to the next rank
+* a promotion line on the shift report when a run crosses a rank boundary
+* the board states plainly that it lives in this browser and that nothing is uploaded — there is no server, so no invented global ranking
+
+### Fixed
+
+* `sfx.wave`, `sfx.over`, `sfx.coin` and `sfx.buy` scheduled their notes with `setTimeout`, so a throttled timer queue (a backgrounded phone, a busy frame) dropped the arpeggio entirely and the timing drifted against the audio clock. The generators now take a delay and schedule on `AudioContext.currentTime`
+* `gameOver()` deferred its card by 700 ms with no cancellation, so the stale timer could repaint over whatever screen the player reached in that window — including the leaderboard. Every card render now cancels it
+* the QA harness asserted a total voice count that depended on whether the sequencer ticked inside a fixed sleep; it now counts node creation per cue, which is deterministic
+
+### Verification
+
+`node tools/shots-cafe.cjs` on all five viewports: board renders with 6 columns and 3 stored runs, rank reads HEAD BARISTA, promotion fires, nothing scrolls, `cues {"click":4,"serve":4,"coin":4,"bad":2,"leave":1,"wave":16,"buy":6,"over":4,"tier":6,"steam":1}`, `muted voices created: 0`, `HATALAR: yok` — stable across three consecutive full runs.
+
+[Full changes](https://github.com/engincanklmci/cafe-rush/compare/v1.2.0...v1.3.0)
+
 ## v1.2.0 — 2026-12-11
 
 Changes since `v1.1.3`.
