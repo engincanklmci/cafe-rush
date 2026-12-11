@@ -293,7 +293,7 @@ const L = {
     kScore:'Score', kTips:'Tips', kShift:'Shift',
     lblTime:'time', lblDate:'date', lblRank:'rank', lblNext:'{n} more to {r}', lblMaxed:'top rank on this device',
     lblRecords:'longest shift {w} · most served {v} · longest run {m}',
-    localNote:'the board lives in this browser only — nothing is uploaded',
+    localNote:'the board lives in {here} only — nothing is uploaded',
     promoted:'promoted to {r}',
     btnHelp:'Help', btnPause:'Pause', soundOn:'Sound on', soundOff:'Sound off',
     shiftCleared:'Shift {n} cleared', clockIn:'Clock in for shift {n}', needCoins:'needs {n} tips', level:'Lv',
@@ -319,7 +319,7 @@ const L = {
     lblTime:'süre', lblDate:'tarih', lblRank:'rütbe', lblNext:'{r} için {n} puan',
     lblMaxed:'bu cihazdaki en yüksek rütbe',
     lblRecords:'en uzun vardiya {w} · en çok servis {v} · en uzun süre {m}',
-    localNote:'tablo yalnızca bu tarayıcıda tutulur — hiçbir şey yüklenmez',
+    localNote:'tablo yalnızca {here} tutulur — hiçbir şey yüklenmez',
     promoted:'{r} rütbesine yükseldin',
     btnHelp:'Yardım', btnPause:'Duraklat', soundOn:'Ses açık', soundOff:'Ses kapalı',
     shiftCleared:'{n}. vardiya bitti', clockIn:'{n}. vardiyaya geç', needCoins:'{n} bahşiş gerekli', level:'sv',
@@ -333,7 +333,14 @@ const L = {
   },
 };
 let lang = (save.lang === 'tr') ? 'tr' : 'en';
-function t(k){ return L[lang][k] || L.en[k] || k; }
+/* The APK carries this exact file, and "browser" is the wrong noun for something opened from a
+   launcher icon. The WebView announces itself in the user agent, so the copy can follow. */
+function hereWord(){
+  const app = /; wv\)/.test(navigator.userAgent);
+  if (app) return lang === 'tr' ? 'bu cihazda' : 'this device';
+  return lang === 'tr' ? 'bu tarayıcıda' : 'this browser';
+}
+function t(k){ let s = L[lang][k] || L.en[k] || k; return s.indexOf('{here}') >= 0 ? s.split('{here}').join(hereWord()) : s; }
 function tf(k, map){ let s = t(k); for (const key in map) s = s.split('{' + key + '}').join(map[key]); return s; }
 function nm(o){ return (lang === 'tr' && o.nameTr) ? o.nameTr : o.name; }
 function dm(o){ return (lang === 'tr' && o.descTr) ? o.descTr : o.desc; }
