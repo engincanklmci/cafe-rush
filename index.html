@@ -10,23 +10,30 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b1d16'/%3E%3Cpath d='M7 12h14v7a7 7 0 0 1-7 7 7 7 0 0 1-7-7z' fill='%23e8b04b'/%3E%3Cpath d='M21 14h3a3 3 0 0 1 0 6h-3' stroke='%23e8b04b' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <style>
   :root{
-    --wood:#2b1d16; --wood2:#3b281e; --cream:#f6e9d7; --amber:#e8b04b; --rose:#f27d9f;
+    --wood:#241710; --wood2:#3a2418; --cream:#f7ecda; --amber:#e8b04b; --rose:#f27d9f;
     --ink:#1a1008; --good:#7fb069; --bad:#e2574c;
+    /* One easing vocabulary for the whole interface: everything arrives with the same
+       settle, so a tap anywhere reads as authored rather than assembled. */
+    --ease:cubic-bezier(.22,1,.3,1); --pop:cubic-bezier(.22,1.45,.36,1);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;background:#14100c;overflow:hidden;font-family:Georgia,"Times New Roman",serif}
-  body{display:grid;place-items:center;color:var(--cream)}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:Georgia,"Times New Roman",serif}
+  body{display:grid;place-items:center;color:var(--cream);
+       background:radial-gradient(130% 100% at 50% 28%,#1d140d 0%,#120b07 62%,#0c0705 100%)}
   #wrap{position:relative;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));aspect-ratio:16/9;container-type:size;container-name:stage}
   canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:none;background:#1b120c;border-radius:clamp(0px,1.2vw,18px)}
   .hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:.6em;
        padding:calc(clamp(5px,1.8cqh,18px) + env(safe-area-inset-top,0px)) calc(clamp(5px,1.8cqh,18px) + env(safe-area-inset-right,0px));
        pointer-events:none}
   .stats,.side{display:flex;gap:.45em;align-items:center;flex-wrap:wrap}
-  .chip{background:rgba(20,12,8,.62);border:1px solid rgba(246,233,215,.14);backdrop-filter:blur(6px);
-        border-radius:10px;padding:clamp(3px,1.5cqh,9px) clamp(7px,2.4cqh,14px);display:flex;align-items:baseline;gap:.5em;
-        font-size:clamp(11px,3.4cqh,18px);line-height:1}
-  .chip .k{font-size:.6em;letter-spacing:.18em;text-transform:uppercase;opacity:.5;font-weight:400}
+  .chip{background:linear-gradient(180deg,rgba(43,27,16,.72),rgba(20,12,8,.62));border:1px solid rgba(246,233,215,.15);
+        backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(246,233,215,.06),0 5px 16px rgba(0,0,0,.28);
+        border-radius:11px;padding:clamp(3px,1.5cqh,9px) clamp(7px,2.4cqh,14px);display:flex;align-items:baseline;gap:.5em;
+        font-size:clamp(11px,3.4cqh,18px);line-height:1;transition:border-color .18s var(--ease),background .18s var(--ease)}
+  .chip .k{font-size:max(9px,.62em);letter-spacing:.18em;text-transform:uppercase;opacity:.55;font-weight:400}
   .chip b{font-weight:400;font-size:1.18em;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em}
+  @keyframes bump{0%{transform:scale(1)}34%{transform:scale(1.13)}100%{transform:scale(1)}}
+  .bump{animation:bump .3s var(--pop)}
   .chip.combo{color:var(--amber);font-weight:400;font-size:clamp(12px,3.8cqh,20px);letter-spacing:.02em}
   .chip.combo.hot{border-color:rgba(232,176,75,.42)}
   .chip.tier{color:var(--amber);letter-spacing:.14em;text-transform:uppercase;font-size:clamp(10px,2.9cqh,14px);
@@ -41,36 +48,49 @@
   .chip.tier.pop{animation:tierPop .52s cubic-bezier(.22,1.4,.36,1)}
   .lives{gap:.34em;align-items:center}
   .lives i{display:block;width:.62em;height:.62em;border-radius:50%;background:rgba(246,233,215,.2);
-           box-shadow:inset 0 0 0 1px rgba(246,233,215,.28)}
+           box-shadow:inset 0 0 0 1px rgba(246,233,215,.28);transition:background .3s var(--ease),box-shadow .3s var(--ease),transform .3s var(--pop)}
   .lives i.on{background:var(--rose);box-shadow:0 0 8px rgba(242,125,159,.45)}
+  /* The house tab reads on the stamp that is about to peel: first stray dims it, the
+     second hollows it. No extra number row, no new icon language. */
+  .lives i.t1{background:#c86a80;box-shadow:0 0 6px rgba(242,125,159,.22),inset 0 0 0 1px rgba(246,233,215,.24)}
+  .lives i.t2{background:rgba(242,125,159,.34);box-shadow:inset 0 0 0 1px rgba(242,125,159,.55)}
+  @keyframes peel{0%{transform:scale(1.35);opacity:1}100%{transform:scale(.2);opacity:0}}
+  .lives i.peel{animation:peel .5s var(--ease)}
   .hint{position:absolute;left:50%;bottom:calc(clamp(2px,.6cqh,10px) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:clamp(8px,2.2cqh,13px);opacity:.5;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;white-space:nowrap}
   .tbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:clamp(10px,2.9cqh,15px);letter-spacing:.1em;text-transform:uppercase;
-        color:var(--cream);background:rgba(20,12,8,.62);border:1px solid rgba(246,233,215,.16);border-radius:10px;
-        padding:clamp(4px,1.5cqh,9px) clamp(8px,2.4cqh,14px);min-height:28px;transition:color .12s,border-color .12s,transform .08s}
-  .tbtn:hover{color:var(--amber);border-color:rgba(232,176,75,.5)}
-  .tbtn:active{transform:scale(.95)}
-  #overlay{position:absolute;inset:0;display:none;place-items:center;padding:4%;background:radial-gradient(120% 90% at 50% 40%,rgba(27,18,12,.82),rgba(12,8,5,.95));backdrop-filter:blur(3px);text-align:center;overflow:auto}
-  #overlay.on{display:grid}
+        color:var(--cream);background:rgba(20,12,8,.62);border:1px solid rgba(246,233,215,.16);border-radius:11px;
+        padding:clamp(4px,1.5cqh,9px) clamp(8px,2.4cqh,14px);min-height:28px;
+        transition:color .14s var(--ease),border-color .14s var(--ease),background .14s var(--ease),transform .1s var(--pop)}
+  .tbtn:hover{color:var(--amber);border-color:rgba(232,176,75,.5);background:rgba(232,176,75,.08)}
+  .tbtn:active{transform:scale(.94)}
+  @keyframes ovIn{from{opacity:0}to{opacity:1}}
+  @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+  #overlay{position:absolute;inset:0;display:none;place-items:center;padding:4%;background:radial-gradient(120% 90% at 50% 40%,rgba(27,18,12,.84),rgba(10,6,4,.95));backdrop-filter:blur(3px);text-align:center;overflow:auto}
+  #overlay.on{display:grid;animation:ovIn .16s ease-out}
+  #overlay.on .card{animation:cardIn .34s var(--ease)}
+  body.rm #overlay.on,body.rm #overlay.on .card{animation:none}
   .card{width:min(680px,92%);margin:auto}
-  h1{font-size:clamp(24px,12cqh,64px);margin:0 0 .1em;letter-spacing:-.02em;line-height:.95}
-  h1 .r{color:var(--amber)}
-  h2{font-size:clamp(15px,6cqh,30px);margin:.2em 0 .6em}
-  p{font-size:clamp(11px,3.7cqh,17px);line-height:1.55;opacity:.86;margin:.5em 0}
-  .sub{opacity:.6;font-size:clamp(10px,3.2cqh,14px);letter-spacing:.06em;text-transform:uppercase}
-  .btn{cursor:pointer;font:inherit;font-weight:700;letter-spacing:.02em;color:var(--ink);background:linear-gradient(180deg,#f7c766,var(--amber));border:0;border-radius:14px;padding:clamp(7px,2.6cqh,16px) clamp(15px,5.2cqh,34px);font-size:clamp(13px,4.6cqh,22px);box-shadow:0 6px 0 #a97a26,0 12px 22px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
-  .btn:hover{transform:translateY(-1px)}
-  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a97a26,0 6px 14px rgba(0,0,0,.4)}
-  .btn.ghost{background:transparent;color:var(--cream);border:1px solid rgba(246,233,215,.28);box-shadow:none}
+  h1{font-size:clamp(24px,12cqh,64px);margin:0 0 .1em;letter-spacing:-.028em;line-height:.95}
+  h1 .r{color:var(--amber);text-shadow:0 2px 22px rgba(232,176,75,.28)}
+  h2{font-size:clamp(15px,6cqh,30px);margin:.2em 0 .6em;letter-spacing:-.01em}
+  p{font-size:clamp(11px,3.7cqh,17px);line-height:1.55;opacity:.92;margin:.5em 0}
+  .sub{opacity:.72;font-size:clamp(10px,3.2cqh,14px);letter-spacing:.08em;text-transform:uppercase}
+  .btn{cursor:pointer;font:inherit;font-weight:700;letter-spacing:.01em;color:var(--ink);background:linear-gradient(180deg,#ffd580,var(--amber) 58%,#dc9c39);border:0;border-radius:14px;padding:clamp(7px,2.6cqh,16px) clamp(15px,5.2cqh,34px);font-size:clamp(13px,4.6cqh,22px);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 0 #a97a26,0 14px 26px rgba(0,0,0,.42);transition:transform .14s var(--ease),box-shadow .14s var(--ease),filter .14s var(--ease)}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn:active{transform:translateY(4px) scaleY(.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 0 #a97a26,0 6px 14px rgba(0,0,0,.4)}
+  .btn.ghost{background:rgba(246,233,215,.05);color:var(--cream);border:1px solid rgba(246,233,215,.28);box-shadow:none}
+  .btn.ghost:hover{background:rgba(246,233,215,.1);border-color:rgba(232,176,75,.5);color:var(--amber)}
   .row{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:1em}
   .grid{display:grid;gap:.7em;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin:1.1em 0}
-  .opt{cursor:pointer;text-align:left;background:rgba(246,233,215,.06);border:1px solid rgba(246,233,215,.16);border-radius:14px;padding:clamp(8px,3.2cqh,16px);transition:transform .1s,border-color .1s,background .1s}
-  .opt:hover{transform:translateY(-2px);border-color:var(--amber);background:rgba(232,176,75,.12)}
-  .opt.no{opacity:.4;cursor:not-allowed;transform:none}
+  .opt{cursor:pointer;text-align:left;background:linear-gradient(180deg,rgba(246,233,215,.08),rgba(246,233,215,.04));border:1px solid rgba(246,233,215,.16);border-radius:14px;padding:clamp(8px,3.2cqh,16px);transition:transform .16s var(--ease),border-color .16s var(--ease),background .16s var(--ease),box-shadow .16s var(--ease)}
+  .opt:hover{transform:translateY(-2px);border-color:var(--amber);background:rgba(232,176,75,.12);box-shadow:0 10px 22px rgba(0,0,0,.3)}
+  .opt:active{transform:scale(.985)}
+  .opt.no{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
   .opt h3{margin:0 0 .25em;font-size:clamp(12px,4cqh,18px)}
   .opt .cost{color:var(--amber);font-weight:700;font-size:clamp(11px,3.6cqh,16px)}
-  .opt small{display:block;opacity:.7;font-size:clamp(10px,3cqh,13px);line-height:1.4;margin-top:.2em}
+  .opt small{display:block;opacity:.75;font-size:clamp(10px,3cqh,13px);line-height:1.4;margin-top:.2em}
   table{margin:1em auto;border-collapse:collapse;font-size:clamp(11px,3.6cqh,16px)}
-  td{padding:.3em .9em;opacity:.85}
+  td{padding:.3em .9em;opacity:.9}
   td:first-child{text-align:right;font-weight:700;color:var(--amber)}
   /* The rank badge is a faceted mark, not an emoji: it survives every font stack and
      takes the colour of the rung the player actually reached. */
@@ -78,57 +98,132 @@
       margin-right:.45em;vertical-align:1px;flex:0 0 auto}
   .rank{display:flex;align-items:center;justify-content:center;gap:.1em;margin:.1em 0 .5em;
         font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:clamp(12px,4cqh,20px)}
-  .board td,.board th{padding:.22em .6em}
+  .board{width:100%;max-width:100%;table-layout:fixed}
+  .board td,.board th{padding:.22em .45em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .board th{font-weight:400;letter-spacing:.12em;text-transform:uppercase;font-size:.72em;opacity:.5;text-align:right}
-  .board td{text-align:right;font-variant-numeric:tabular-nums}
+  .board td{text-align:right;font-variant-numeric:lining-nums tabular-nums}
   .board td:first-child{text-align:center}
   .board td:nth-child(2){color:var(--amber);font-weight:700}
+  .board tbody tr:nth-child(even) td{background:rgba(246,233,215,.035)}
+  .studio{margin-top:1.1em;letter-spacing:.24em;font-size:.7em;opacity:.55;text-transform:uppercase}
+  .credits{opacity:.6;font-size:.82em}
+  .menutag{opacity:.6}
+  /* The hall of fame is three tables, not one tall one: the runs you logged, the records
+     you hold, and the rank ladder you are climbing. Tabs keep each inside a phone screen. */
+  .tabs{display:flex;gap:.45em;justify-content:center;margin:.55em 0 .35em;flex-wrap:wrap}
+  .tab{cursor:pointer;font:inherit;font-size:clamp(10px,3cqh,14px);letter-spacing:.14em;text-transform:uppercase;
+       color:var(--cream);background:transparent;border:1px solid rgba(246,233,215,.2);border-radius:999px;
+       padding:.35em 1.1em;min-height:34px;transition:all .16s var(--ease)}
+  .tab:hover{border-color:var(--amber);color:var(--amber)}
+  .tab:active{transform:scale(.95)}
+  .tab.on{border-color:rgba(232,176,75,.65);background:rgba(232,176,75,.14);color:var(--amber)}
+  .modes{display:flex;gap:.4em;justify-content:center;margin-bottom:.35em}
+  .mchip{cursor:pointer;font:inherit;font-size:clamp(9px,2.7cqh,12px);letter-spacing:.12em;text-transform:uppercase;
+         color:var(--cream);background:transparent;border:1px solid rgba(246,233,215,.16);border-radius:999px;
+         padding:.3em .9em;min-height:30px;transition:all .16s var(--ease)}
+  .mchip.on{border-color:rgba(242,125,159,.6);background:rgba(242,125,159,.14);color:var(--rose)}
+  .rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:.55em;margin:.8em 0}
+  .rec{text-align:center;background:linear-gradient(180deg,rgba(246,233,215,.07),rgba(246,233,215,.03));border:1px solid rgba(246,233,215,.13);border-radius:13px;padding:.5em .4em;box-shadow:inset 0 1px 0 rgba(246,233,215,.06)}
+  .rec b{display:block;color:var(--amber);font-size:clamp(14px,5cqh,22px);font-weight:400;font-variant-numeric:lining-nums tabular-nums}
+  .rec span{display:block;opacity:.6;font-size:clamp(9px,2.8cqh,12px);letter-spacing:.14em;text-transform:uppercase;margin-top:.15em}
+  .ladder td:last-child{text-align:left;opacity:.6;font-size:.85em}
+  .ladder tr.got td{color:var(--cream);opacity:.95}
+  .ladder tr.got td:nth-child(2){color:var(--good)}
+  .ladder tr.here td{background:rgba(232,176,75,.1)}
   .up{color:var(--good);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:clamp(11px,3.4cqh,15px);margin:.1em 0 .4em}
   .keys{display:inline-flex;gap:.35em;align-items:center;opacity:.75;font-size:clamp(10px,3cqh,14px)}
   kbd{background:rgba(246,233,215,.12);border:1px solid rgba(246,233,215,.22);border-bottom-width:2px;border-radius:6px;padding:.1em .45em;font:inherit;font-weight:700}
   .split{display:flex;gap:1.4em;justify-content:center;flex-wrap:wrap;margin-top:.8em;text-align:left}
   .split div{min-width:130px}
   .dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.35em;vertical-align:-1px}
+  /* A stage under ~640 tall (landscape phones, the small end of tablets, an android
+     portrait) gets the compact menu: the marathon tease and the studio plate move out
+     of the way so the two start buttons are reachable without hunting a scrollbar. */
+  @container stage (max-height:640px){
+    .menutag{display:none}
+    .blurb{display:none}
+    .studio{margin-top:.5em}
+    .card p{margin:.3em 0;line-height:1.5}
+    h1{font-size:clamp(20px,9.5cqh,50px);margin-bottom:.06em}
+    .split{margin-top:.45em;gap:1em}
+    h2{margin:.15em 0 .45em}
+    .row{margin-top:.7em}
+    .over-card table{margin:.4em auto}
+    .over-card h1{font-size:clamp(18px,8.5cqh,44px)}
+  }
   @container stage (max-height:460px){
     h1{font-size:clamp(20px,10cqh,64px)}
+    .credits{font-size:.76em}
+    .rank{margin:.05em 0 .3em}
+    /* The notch is on the side held by the thumb here; without env padding the last
+       row of the board sits under the home indicator and the primary button with it. */
+    #overlay{padding:2% calc(3% + env(safe-area-inset-right,0px)) calc(5% + env(safe-area-inset-bottom,0px)) calc(3% + env(safe-area-inset-left,0px))}
     p{margin:.35em 0;line-height:1.45}
     .row{margin-top:.7em;gap:.45em}
     .grid{margin:.7em 0;gap:.5em}
     .split{margin-top:.5em;gap:1.1em}
     .opt small{margin-top:.1em}
-    table{margin:.6em auto}
+    table{margin:.45em auto}
+    td{padding:.24em .8em}
+    .tabs{margin:.3em 0 .2em}
+    .tab{padding:.25em .9em}
+    .modes{margin-bottom:.2em}
+    .rec-grid{gap:.4em;margin:.5em 0}
+    .rec{padding:.4em .3em}
+    /* A sideways phone has to hold the whole shift report in one screen — seven rows
+       of table, the rank line and both buttons — or the first thing a tired player
+       sees is a scrollbar. */
+    .over-card h1{font-size:clamp(16px,7cqh,34px)}
+    .over-card h2{margin:.05em 0 .25em}
+    .over-card table td{padding:.18em .55em}
+    .over-card .rank{margin:.05em 0 .25em}
     /* A phone held sideways is still a thumb, and the HUD buttons are the only
        controls on screen: they get the 44px floor even though the pointer is coarse. */
     .tbtn{min-height:44px;padding:9px 12px;font-size:12px}
   }
   @container stage (max-height:400px){
-    h2{margin:.1em 0 .35em}
+    h2{margin:.1em 0 .35em;font-size:clamp(14px,5.2cqh,20px)}
+    .card p{margin:.15em 0;line-height:1.42}
+    .studio,.credits{font-size:.74em}
     .grid{margin:.5em 0;gap:.4em}
     .opt{border-radius:11px;padding:clamp(6px,2.4cqh,10px)}
-    .row{margin-top:.5em}
+    .row{margin-top:.45em}
+    .split{margin-top:.35em}
+    .studio{margin-top:.35em}
     /* A sideways phone gives the card 390 pixels of height. Without this the menu
        needs scrolling before the first run can even start. */
-    #overlay{padding:2% 4%}
+    #overlay{padding:2% calc(3% + env(safe-area-inset-right,0px)) calc(4% + env(safe-area-inset-bottom,0px)) calc(3% + env(safe-area-inset-left,0px))}
     h1{font-size:clamp(18px,8cqh,40px)}
     .btn{padding:clamp(6px,2.2cqh,12px) clamp(13px,4.4cqh,26px);font-size:clamp(12px,4cqh,18px)}
+    /* Seven stat rows plus rank plus buttons: at 390 px of stage the board and the
+       shift report each get their own squeeze, or the primary button starts the
+       screen half-cut by the fold. */
+    .tab{min-height:28px;padding:.2em .8em}
+    .mchip{min-height:23px;padding:.12em .7em}
+    .rank{margin:.02em 0 .15em;font-size:clamp(11px,3.6cqh,18px)}
+    .tabs{margin:.15em 0 .1em}
+    .modes{margin-bottom:.1em}
+    table{margin:.25em auto}
+    .board td,.board th{padding:.1em .3em;font-size:clamp(10px,3.3cqh,15px)}
+    .over-card .sub{display:none}
   }
   /* Phone held upright: the room itself is rebuilt taller (900x1280 design space) so
      the queue and the drink chips get real pixels instead of a 219px letterbox strip,
      and the HUD moves out of the play field entirely. */
   @media (orientation:portrait){
     #wrap{width:100vw;height:100vh;aspect-ratio:auto;display:flex;flex-direction:column;justify-content:center}
-    /* The column has to fit: the HUD row and the hint line are subtracted from the
-       viewport before the room is scaled, or a short phone pushes the hint off-screen. */
-    canvas{width:min(100%, calc((100vh - 250px) * 900 / 1280));
-           width:min(100%, calc((100dvh - 250px) * 900 / 1280));height:auto;aspect-ratio:900/1280;
-           border-radius:0;order:2;margin:0 auto;
+    /* The column has to fit: HUD + room + hint is measured live by fit(), which writes
+       the room's max-height in pixels. A static vh subtraction cannot know the safe-area
+       insets, so on a notched phone the hint used to fall off-screen. */
+    canvas{width:auto;height:auto;max-width:min(100%,470px);aspect-ratio:900/1280;
+           border-radius:0;order:2;margin:0 auto;flex:0 1 auto;min-height:0;
            box-shadow:0 -1px 0 rgba(246,233,215,.07),0 1px 0 rgba(246,233,215,.07)}
-    .hud{position:static;flex-direction:column;align-items:stretch;gap:.5em;
-         padding:calc(12px + env(safe-area-inset-top,0px)) 12px 14px;order:1}
+    .hud{position:static;flex-direction:column;align-items:stretch;gap:.45em;
+         padding:calc(8px + env(safe-area-inset-top,0px)) 10px 10px;order:1}
     .stats,.side{justify-content:center}
     .chip{font-size:clamp(12px,3.6vw,18px);flex:0 0 auto}
-    .hint{position:static;transform:none;order:3;margin-top:14px;white-space:normal;text-align:center;
-          padding:0 18px calc(14px + env(safe-area-inset-bottom,0px));font-size:clamp(9px,2.6vw,13px)}
+    .hint{position:static;transform:none;order:3;margin-top:10px;white-space:normal;text-align:center;
+          padding:0 16px calc(8px + env(safe-area-inset-bottom,0px));font-size:clamp(10px,2.6vw,13px)}
     .tbtn{min-height:44px;padding:10px 14px;font-size:13px}
     .btn{min-height:48px}
     #overlay{padding:5% 5%}
@@ -149,6 +244,8 @@
     .tbtn{min-height:44px;padding:10px 14px;font-size:13px}
     .btn{min-height:48px}
     .opt{min-height:56px}
+    .tab{min-height:44px;padding:.5em 1.2em}
+    .mchip{min-height:44px;padding:.45em 1em}
   }
   @media (orientation:landscape) and (max-height:430px){
     .chip{font-size:11px;padding:4px 9px}
@@ -193,9 +290,11 @@ const cv = document.getElementById('game'), cx = cv.getContext('2d');
 /* The stage is a fixed design space, so on a 390px phone a 13px label lands at
    5 real pixels. TS is solved from the rendered width so type comes back to about
    11 CSS pixels on any device instead of shrinking into the letterbox. */
-let TS = 1;
+let TS = 1, FS = 9;
 function F(w, size){
-  return w + ' ' + Math.max(9, Math.round(size * TS)) + 'px Georgia,"Times New Roman",serif';
+  /* FS is not decoration: below roughly 9 CSS px a drawn label is texture, not text,
+     and a 259px-wide portrait canvas would otherwise paint its drink names that small. */
+  return w + ' ' + Math.max(FS, Math.round(size * TS)) + 'px Georgia,"Times New Roman",serif';
 }
 const ui = {
   score: document.getElementById('hScore'), coins: document.getElementById('hCoins'),
@@ -203,7 +302,7 @@ const ui = {
   lives: document.getElementById('hLives'), overlay: document.getElementById('overlay'),
   card: document.getElementById('card'), hint: document.getElementById('hint'),
   mute: document.getElementById('bMute'), pause: document.getElementById('bPause'),
-  tier: document.getElementById('hTier'),
+  tier: document.getElementById('hTier'), hud: document.querySelector('.hud'),
   lang: document.getElementById('bLang'), help: document.getElementById('bHelp'),
   kScore: document.getElementById('kScore'), kTips: document.getElementById('kTips'),
   kShift: document.getElementById('kShift'),
@@ -212,6 +311,10 @@ const ui = {
 /* HUD labels are written, not pasted: the emoji set was the single loudest
    "generated filler" tell, and hearts drawn as glyphs break on some Android
    webviews. Dots and words survive everywhere. */
+/* Motion preference is written onto the document, not just the canvas state: the CSS
+   animations (overlay, card, bump, peel) have to stand down too, or "reduced" only
+   halves the particles and the card still flies. */
+function applyMotion(){ document.body.classList.toggle('rm', !!S.reduced); }
 function setMutedLabel(){
   ui.mute.textContent = t(S.muted ? 'soundOff' : 'soundOn');
   ui.mute.setAttribute('aria-pressed', String(!!S.muted));
@@ -220,9 +323,17 @@ function setLives(){
   while (ui.lives.firstChild) ui.lives.removeChild(ui.lives.firstChild);
   for (let i = 0; i < S.lifeCap; i++){
     const d = document.createElement('i');
-    if (i < S.lives) d.className = 'on';
+    /* The stamp about to peel wears the house tab's ink: one stray dims it, two nearly
+       rub it out. Three lines and it is gone — the wall itself is the health bar. */
+    if (i < S.lives) d.className = 'on' + (i === S.lives - 1 && S.strays ? ' t' + Math.min(2, S.strays) : '');
     ui.lives.appendChild(d);
   }
+  if (S.strays > 0) bump(ui.lives.parentElement || ui.lives);
+}
+/* A chip flinch for anything worth noticing twice: score, tips, the stamp wall. */
+function bump(el){
+  if (S.reduced || !el) return;
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
 }
 function setPauseLabel(){ ui.pause.textContent = t(S.mode === 'pause' ? 'resume' : 'btnPause'); }
 function setTierLabel(){
@@ -256,7 +367,7 @@ const UPGRADES = [
   { id:'barista',  name:'Auto-Barista', nameTr:'Otomatik Barista', cost:120, max:2,
     desc:'Every 6th order is served for free.', descTr:'Her 6. sipariş ücretsiz servis edilir.' },
   { id:'heart',    name:'Extra Shift',  nameTr:'Ekstra Vardiya', cost:90,  max:2,
-    desc:'+1 life right now, and raise the cap.', descTr:'Hemen +1 can ve daha yüksek sınır.' },
+    desc:'+1 stamp on the wall right now, and raise the cap.', descTr:'Duvarda hemen bir damga daha, üst limit yükselir.' },
   { id:'slowmo',   name:'Deep Breath',  nameTr:'Derin Nefes', cost:80,  max:2,
     desc:'Unlocks a 3s slow-motion save. Space to use.', descTr:'3 saniyelik yavaş çekim hakkı açar. Space ile kullan.' },
 ];
@@ -264,6 +375,7 @@ const UPGRADES = [
 const S = {
   mode:'menu', score:0, coins:0, combo:0, best:0, wave:1, lives:3, lifeCap:3,
   served:0, missed:0, totalServed:0, shake:0, hitstop:0, t:0, spawnIn:1.2, flash:0, bad:0,
+  strays:0, mistakes:0, refunds:0, marathon:false, btab:'runs', bmode:'classic',
   customers:[], trays:[], parts:[], floats:[], steam:[], autoCount:0, slowmo:0, slowmoCharges:0, runT:0,
   lv:{}, reduced:false, muted:false, banner:null,
 };
@@ -274,7 +386,7 @@ const store = {
   read(){ try { return JSON.parse(localStorage.getItem('cafe-rush-v1') || '{}'); } catch(e) { return {}; } },
   write(o){ try { localStorage.setItem('cafe-rush-v1', JSON.stringify(o)); } catch(e) {} },
 };
-let save = Object.assign({ scores:[], best:0, totalServed:0, seen:false, muted:false, reduced:null, lang:'en' }, store.read());
+let save = Object.assign({ scores:[], scoresM:[], best:0, bestStreak:0, runs:0, totalServed:0, seen:false, muted:false, reduced:null, lang:'en' }, store.read());
 S.muted = !!save.muted;
 S.reduced = save.reduced === null ? matchMedia('(prefers-reduced-motion: reduce)').matches : !!save.reduced;
 
@@ -282,9 +394,16 @@ S.reduced = save.reduced === null ? matchMedia('(prefers-reduced-motion: reduce)
 const L = {
   en: {
     tagline:'a one-button cozy arcade game · zero dependencies',
-    blurb:'Customers slide up to the counter with an order. Tap the matching item before their patience runs out. Right orders build a combo; a wrong tap breaks it. Spend coins between shifts on upgrades that actually change the run.',
+    blurb:'Customers slide up to the counter with an order. Tap the matching item before their patience runs out. Right orders build a combo; a wrong tap only breaks it. A walk-out goes on the house tab, and the tab costs a stamp every third line. Spend coins between shifts on upgrades that actually change the run.',
     controls:'Controls', keysRow:'Esc back · P pause · M mute · Space slow-mo', best:'Best',
-    allTime:'{n} served all-time', start:'Start shift', highScores:'High scores',
+    allTime:'{n} served all-time', start:'Start shift', startM:'Marathon run', highScores:'High scores',
+    marathonTag:'no breaks, no shop — how long can the counter stay clean?',
+    tabRuns:'Runs', tabRecords:'Records', tabRanks:'Ranks',
+    modeClassic:'Shifts', modeMarathon:'Marathon',
+    recScore:'Best run', recStreak:'Longest streak', recShift:'Best shift',
+    recServed:'Most served', recTime:'Longest run', recRuns:'Runs logged',
+    stampLost:'stamp peeled', tabCleared:'tab wiped clean', stampBack:'a stamp back',
+    lblWalked:'walked out', lblWrong:'wrong taps',
     motionFull:'Motion: full', motionReduced:'Motion: reduced', how:'How to play',
     madeBy:'one person, one coffee · source on GitHub',
     studio:'UPSTATE INTERACTIVE',
@@ -292,24 +411,30 @@ const L = {
     hint:'tap a drink to serve the matching customer · 1-5 keys work too',
     kScore:'Score', kTips:'Tips', kShift:'Shift',
     lblTime:'time', lblDate:'date', lblRank:'rank', lblNext:'{n} more to {r}', lblMaxed:'top rank on this device',
-    lblRecords:'longest shift {w} · most served {v} · longest run {m}',
     localNote:'the board lives in {here} only — nothing is uploaded',
     promoted:'promoted to {r}',
     btnHelp:'Help', btnPause:'Pause', soundOn:'Sound on', soundOff:'Sound off',
     shiftCleared:'Shift {n} cleared', clockIn:'Clock in for shift {n}', needCoins:'needs {n} tips', level:'Lv',
     bannerShift:'SHIFT {n}', bannerSub:'the queue is getting longer', lastCall:'Last call', newBest:'New personal best',
-    lblShift:'shift', lblServed:'served', lblCombo:'best combo', lblCoins:'coins banked', lblMissed:'walked out',
-    anotherShift:'Another shift', menu:'Menu', feedback:'feedback welcome — issues on GitHub',
+    lblShift:'shift', lblServed:'served', lblCombo:'best combo', lblCoins:'coins banked',
+    anotherShift:'Another shift', again:'Run again', menu:'Menu', feedback:'feedback welcome — issues on GitHub',
     noRuns:'No runs yet.', back:'Back', howTitle:'How to play',
-    howBody:'Tap the item a customer ordered. The ring around their order shows patience. Golden customers tip 3×, rushed ones pay 1.8× but wait less. Serve a full shift, then spend coins on upgrades.',
+    howBody:'Tap the item a customer ordered. The ring around their order shows patience. Golden customers tip 3×, rushed ones pay 1.8× but wait less. A walk-out writes a line on the house tab; every third line peels a stamp off the wall, and three peeled stamps end the night. A wrong tap only kills the combo. Cross a streak rung and the tab is wiped clean — hit 18 or 28 in a row and a stamp comes back. Finish a shift to shop; Marathon skips the shop and stacks shifts forever.',
     paused:'Paused', pauseLine:'shift {n} · ⭐ {s}', resume:'Resume', quitMenu:'Quit to menu',
     wrongOrder:'wrong order', walkedOut:'walked out', autoServe:'auto!', comboCall:'{n} COMBO!', deepBreath:'deep breath',
   },
   tr: {
     tagline:'tek tuşlu rahat bir arcade oyunu · sıfır bağımlılık',
-    blurb:'Müşteriler siparişleriyle tezgâhın önüne geliyor. Sabırları tükenmeden doğru ürüne dokun. Doğru sipariş komboyu büyütür, yanlış dokunuş komboyu sıfırlar. Vardiya arasında kazandığın coinleri gerçekten işe yarayan geliştirmelere harca.',
+    blurb:'Müşteriler siparişleriyle tezgâhın önüne geliyor. Sabırları tükenmeden doğru ürüne dokun. Doğru sipariş komboyu büyütür, yanlış dokunuş sadece komboyu sıfırlar. Kaçan müşteri hesabı kabartır; her üçüncü satır duvardaki bir damgayı söker. Vardiya arasında kazandığın coinleri gerçekten işe yarayan geliştirmelere harca.',
     controls:'Kontroller', keysRow:'Esc geri · P duraklat · M sessiz · Space yavaşlat', best:'Rekor',
-    allTime:'toplam {n} servis', start:'Vardiyaya başla', highScores:'Rekorlar',
+    allTime:'toplam {n} servis', start:'Vardiyaya başla', startM:'Maraton koşusu', highScores:'Rekorlar',
+    marathonTag:'mola yok, dükkan yok — tezgâh ne kadar temiz kalabilir?',
+    tabRuns:'Koşular', tabRecords:'Rekorlar', tabRanks:'Rütbeler',
+    modeClassic:'Vardiya', modeMarathon:'Maraton',
+    recScore:'En iyi koşu', recStreak:'En uzun kombo', recShift:'En uzun vardiya',
+    recServed:'En çok servis', recTime:'En uzun süre', recRuns:'Kayıtlı koşu',
+    stampLost:'damga söküldü', tabCleared:'hesap silindi', stampBack:'damaga geri',
+    lblWalked:'kaçan müşteri', lblWrong:'yanlış dokunuş',
     motionFull:'Hareket: tam', motionReduced:'Hareket: az', how:'Nasıl oynanır',
     madeBy:'tek kişi, bir kahve · kaynak GitHub\'da',
     studio:'UPSTATE INTERACTIVE',
@@ -318,16 +443,15 @@ const L = {
     kScore:'Puan', kTips:'Bahşiş', kShift:'Vardiya',
     lblTime:'süre', lblDate:'tarih', lblRank:'rütbe', lblNext:'{r} için {n} puan',
     lblMaxed:'bu cihazdaki en yüksek rütbe',
-    lblRecords:'en uzun vardiya {w} · en çok servis {v} · en uzun süre {m}',
     localNote:'tablo yalnızca {here} tutulur — hiçbir şey yüklenmez',
     promoted:'{r} rütbesine yükseldin',
     btnHelp:'Yardım', btnPause:'Duraklat', soundOn:'Ses açık', soundOff:'Ses kapalı',
     shiftCleared:'{n}. vardiya bitti', clockIn:'{n}. vardiyaya geç', needCoins:'{n} bahşiş gerekli', level:'sv',
     bannerShift:'VARDİYA {n}', bannerSub:'sıra gitgide uzuyor', lastCall:'Son çağrı', newBest:'Yeni rekorun',
-    lblShift:'vardiya', lblServed:'servis', lblCombo:'rekor kombo', lblCoins:'kazanılan coin', lblMissed:'kaçan müşteri',
-    anotherShift:'Yeni vardiya', menu:'Ana menü', feedback:'geri bildirimin işe yarar — GitHub issues',
+    lblShift:'vardiya', lblServed:'servis', lblCombo:'rekor kombo', lblCoins:'kazanılan coin',
+    anotherShift:'Yeni vardiya', again:'Tekrar koş', menu:'Ana menü', feedback:'geri bildirimin işe yarar — GitHub issues',
     noRuns:'Henüz kayıt yok.', back:'Geri', howTitle:'Nasıl oynanır',
-    howBody:'Bir müşterinin sipariş ettiği ürüne dokun. Balonun etrafındaki halka sabrını gösterir. Altın müşteriler 3 kat bahşiş bırakır; acele edenler 1.8 kat öder ama daha az bekler. Vardiyayı tamamla, coinleri geliştirmelere harca.',
+    howBody:'Bir müşterinin sipariş ettiği ürüne dokun. Balonun etrafındaki halka sabrını gösterir. Altın müşteriler 3 kat bahşiş bırakır; acele edenler 1.8 kat öder ama daha az bekler. Kaçan müşteri hesap defterine bir satır yazar; her üçüncü satır duvardaki bir damgayı söker ve üç sökülen damga gecenin sonu demektir. Yanlış dokunuş sadece komboyu öldürür. Kombo eşiğini aşınca hesap silinir — 18 veya 28 üst üste serviste bir damga geri gelir. Vardiyayı bitirince dükkan açılır; Maraton molasız, dükkan olmadan vardiya üstüne vardiya dizer.',
     paused:'Duraklatıldı', pauseLine:'vardiya {n} · ⭐ {s}', resume:'Devam et', quitMenu:'Ana menüye çık',
     wrongOrder:'yanlış sipariş', walkedOut:'kaçtı', autoServe:'otomatik!', comboCall:'{n} KOMBO!', deepBreath:'derin nefes',
   },
@@ -355,6 +479,9 @@ function applyLang(){
   ui.kShift.textContent = t('kShift');
   ui.help.textContent = t('btnHelp');
   setMutedLabel(); setPauseLabel();
+  /* Turkish and English hint lines wrap differently; on a phone that is ±20 px of
+     column height, so the room is re-measured whenever the language flips. */
+  if (PORTRAIT) fit();
   if (S.mode === 'menu') showMenu();
   else if (S.mode === 'shop') showShop();
   else if (S.mode === 'over') showOver();
@@ -460,7 +587,9 @@ function cup(freq, bright, delay){
   v.gain.exponentialRampToValueAtTime(bright ? 0.15 : 0.12, t + 0.006);
   v.gain.exponentialRampToValueAtTime(0.0001, t + (bright ? 0.42 : 0.3));
   [1, 2.76, 5.4].forEach((r, i) => {
-    const f = freq * r;
+    /* ±0.6 % per strike, like a real cup hit at a slightly different spot: two taps
+       of the same chip must not sound like one sample played twice. */
+    const f = freq * r * (1 + (Math.random() - 0.5) * 0.012);
     if (f > a.sampleRate * 0.42) return;          /* never let a partial alias */
     const o = a.createOscillator();
     o.type = i === 0 ? 'triangle' : 'sine';
@@ -580,14 +709,24 @@ const sfx = {
     const s = ladder[Math.min(n, ladder.length - 1)];
     cup(392 * Math.pow(2, s / 12), n > 3);
     if (n > 7) bell(1046);
+    /* Every fifth serve catches the light: one high bell, barely there, so the
+       streak is audible in the middle of a busy counter without a second jingle. */
+    if (n >= 5 && n % 5 === 0) bell(1568, 0.05);
   },
   coin(){ bell(1318); bell(1760, 0.06); },
-  bad(){ tone(174, 0.26, 'sawtooth', 0.13, 0.55); steam(0.18, 0.05, 380, 1500); },
-  leave(){ tone(294, 0.34, 'sine', 0.11, 0.52); },
+  /* A mistap is a saucer, not a siren: it clatters low and dies fast, so the
+     mistake reads as "oops" instead of "you are being punished". */
+  bad(){ cup(196, false); tone(147, 0.18, 'triangle', 0.07, 0.7, 0.06); steam(0.1, 0.03, 500, 1800); },
+  /* The walked-out customer closes the door on the way: two soft falling notes,
+     a minor third apart, the second one already gone when it lands. */
+  leave(){ tone(330, 0.24, 'sine', 0.09, 0.8); tone(247, 0.34, 'sine', 0.08, 0.85, 0.13); },
+  /* The stamp peeling: paper first, then the weight of the wall losing a night. */
+  stamp(){ steam(0.16, 0.11, 1400, 6500); tone(440, 0.15, 'triangle', 0.09, 0.55, 0.05); tone(110, 0.32, 'sine', 0.11, 0.6, 0.1); },
   wave(){ [523, 659, 784, 1046].forEach((f, i) => cup(f, true, i * 0.092)); },
   click(){ cup(880, false); },
   buy(){ cup(659, true); bell(1318, 0.09); },
-  over(){ [523, 440, 349, 262].forEach((f, i) => tone(f, 0.36, 'triangle', 0.13, 0, i * 0.152)); },
+  over(){ [523, 440, 349, 262].forEach((f, i) => tone(f, 0.36, 'triangle', 0.13, 0, i * 0.152));
+          tone(98, 1.5, 'sine', 0.11, 0.9, 0.35); },
 };
 
 const BASS = [110, 110, 147, 110, 165, 110, 147, 98];
@@ -732,6 +871,9 @@ function burst(x, y, color, n, spread){
 
 /* ---------- customers ---------- */
 const SLOTS = 5;
+/* How many strays a stamp forgives before it peels. The old run died on the third
+   walk-out outright; now the third walk-out only costs one of three stamps. */
+const STRAYS_PER_STAMP = 3;
 function slotX(i){ return 96 + i * ((W - 192) / (SLOTS - 1)); }
 function spawn(){
   const free = [];
@@ -739,13 +881,16 @@ function spawn(){
   if (!free.length) return;
   const slot = pick(free);
   const roll = Math.random();
-  const type = roll < 0.10 ? 'golden' : roll < 0.30 ? 'rush' : 'normal';
-  const base = type === 'rush' ? 3.1 : 6.4;
-  const pat = base * (1 + (S.lv.patience || 0) * 0.15) * Math.max(0.55, 1 - (S.wave - 1) * 0.055);
+  /* Rush customers are a spice that gets added by the shift, not from the first order:
+     the first shift is almost all walk-ups, and the pressure comes from density later. */
+  const rushAt = 0.09 + Math.min(0.21, (S.wave - 1) * 0.035);
+  const type = roll < 0.09 ? 'golden' : roll < 0.09 + rushAt ? 'rush' : 'normal';
+  const base = type === 'rush' ? 4.0 : 7.4;
+  const pat = base * (1 + (S.lv.patience || 0) * 0.15) * Math.max(0.62, 1 - Math.max(0, S.wave - 2) * 0.05);
   S.customers.push({
     slot, type, order: pick(activeItems()), patience: pat, maxPatience: pat,
     state: 'entering', x: slotX(slot), y: COUNTER_Y + 90, bob: rnd(0, 6.28), seed: Math.floor(rnd(1, 99999)),
-    blinkT: rnd(1.4, 4.2), blink: 0,
+    blinkT: rnd(1.4, 4.2), blink: 0, squash: 0, jit: 0,
   });
 }
 function customerAt(slot){ return S.customers.find(c => c.slot === slot); }
@@ -781,6 +926,14 @@ function completeServe(c){
   if (S.combo >= 5) S.flash = Math.min(1, 0.3 + S.combo * 0.02);
   if (c.type === 'golden') for (let i = 0; i < (S.reduced ? 3 : 9); i++) S.parts.push({ x: c.x, y: c.y - 30, vx: rnd(-140, 140), vy: rnd(-220, -60), r: rnd(1.5, 3), life: 1, color: '#ffe196' });
   sfx.serve(S.combo); if (c.type === 'golden') sfx.coin();
+  /* Clean play pays in house currency: crossing a rung wipes the tab, and the deep
+     streaks buy a stamp back — twice a night at most, so the wall still means something. */
+  if ((S.combo === 18 || S.combo === 28) && S.refunds < 2 && S.lives < S.lifeCap) {
+    S.refunds++; S.lives++; setLives();
+    float(t('stampBack'), c.x, c.y - 158, '#7fb069', 22);
+    S.parts.push({ x: c.x, y: c.y - 30, r: 20, life: 1, kind: 'ring', color: 'rgba(127,176,105,.85)' });
+    sfx.coin();
+  }
   const nt = tierFor(S.combo);
   if (nt > (S.tier || 0)) {
     const T = RUSH_TIERS[nt - 1];
@@ -789,12 +942,17 @@ function completeServe(c){
     S.parts.push({ x: c.x, y: c.y - 30, r: 26, life: 1, kind: 'ring', color: T.col });
     burst(c.x, c.y - 34, T.col, S.reduced ? 6 : 12 + nt * 5, 240);
     float(tierName(T), c.x, c.y - 104, T.col, 24);
+    if (S.strays > 0) {
+      S.strays = 0; setLives();
+      float(t('tabCleared'), c.x, c.y - 184, '#e8b04b', 20);
+    }
     setTierLabel(); popTierChip();
     tierSound(nt);
   }
-  c.state = 'happy'; c.leaveT = 0;
+  c.state = 'happy'; c.leaveT = 0; c.squash = 1;
   ui.score.textContent = S.score; ui.coins.textContent = S.coins; ui.combo.textContent = 'x' + mul.toFixed(1).replace('.0','');
   ui.combo.classList.toggle('hot', mul >= 2);
+  bump(ui.score); bump(ui.coins);
   if (S.lv.barista) { S.autoCount++; if (S.autoCount >= 6) { S.autoCount = 0; autoServe(); } }
 }
 function autoServe(){
@@ -807,25 +965,43 @@ function autoServe(){
   c.state = 'beingServed';
 }
 function mistake(itemId){
-  S.combo = 0; S.tier = 0; S.tierHold = 0; setTierLabel(); S.missed++; S.shake = S.reduced ? 3 : 11; S.hitstop = 0.05; S.bad = 0.7;
+  /* A fumble costs the combo and the tips — never a stamp. The wall is for customers
+     you actually lost, so a mistap breaks the run's rhythm without ending the run. */
+  S.combo = 0; S.tier = 0; S.tierHold = 0; setTierLabel(); S.mistakes++;
+  S.shake = S.reduced ? 2 : 7; S.hitstop = 0.04; S.bad = 0.45;
   /* Anchored to the tray row, which sits 300px higher when the phone is upright. */
   const ty = H - TRAY_Y_OFF(), th = TRAY_H();
   float(t('wrongOrder'), W / 2, ty - 26, '#e2574c', 22);
-  burst(W / 2, ty + th * 0.45, '#e2574c', S.reduced ? 5 : 14, 180);
+  burst(W / 2, ty + th * 0.45, '#e2574c', S.reduced ? 4 : 10, 170);
   S.parts.push({ x: W / 2, y: ty + th * 0.3, r: 22, life: 1, kind: 'ring', color: 'rgba(226,87,76,.8)' });
   sfx.bad(); ui.combo.textContent = 'x1';
 }
 function losePatience(c){
-  S.combo = 0; S.tier = 0; S.tierHold = 0; setTierLabel(); S.lives--; S.shake = S.reduced ? 4 : 14; S.hitstop = 0.07; S.bad = 0.95;
+  S.combo = 0; S.tier = 0; S.tierHold = 0; setTierLabel();
+  S.missed++; S.strays++;
+  S.shake = S.reduced ? 3 : 9; S.hitstop = 0.05; S.bad = 0.6;
   float(t('walkedOut'), c.x, c.y - 70, '#e2574c', 22);
-  c.state = 'angry'; c.leaveT = 0; sfx.leave();
+  c.state = 'angry'; c.leaveT = 0; c.jit = 1; sfx.leave();
+  /* One stray is ink on the tab; the third line peels a stamp off the wall. */
+  if (S.strays >= STRAYS_PER_STAMP) { S.strays = 0; loseStamp(c); }
   setLives();
+}
+function loseStamp(c){
+  S.lives--;
+  S.shake = S.reduced ? 6 : 20; S.hitstop = 0.09; S.bad = 1;
+  const x = c ? c.x : W / 2, y = (c ? c.y : COUNTER_Y) - 110;
+  float(t('stampLost'), x, y, '#e2574c', 26);
+  burst(x, y, '#f27d9f', S.reduced ? 5 : 16, 260);
+  S.parts.push({ x, y: y + 40, r: 24, life: 1, kind: 'ring', color: 'rgba(242,125,159,.9)' });
+  sfx.stamp();
   if (S.lives <= 0) gameOver();
 }
 
 /* ---------- flow ---------- */
-function startRun(){
-  Object.assign(S, { mode:'play', score:0, coins:0, combo:0, bestCombo:0, wave:1, lives:3, lifeCap:3, served:0, missed:0, totalServed:0, runT:0, spawnIn:1.0, slowmoCharges:(S.lv.slowmo||0) });
+function startRun(marathon){
+  Object.assign(S, { mode:'play', score:0, coins:0, combo:0, bestCombo:0, wave:1, lives:3, lifeCap:3,
+    served:0, missed:0, mistakes:0, strays:0, refunds:0, marathon:!!marathon,
+    totalServed:0, runT:0, spawnIn:1.6, slowmoCharges:(S.lv.slowmo||0) });
   S.customers = []; S.trays = []; S.parts = []; S.floats = []; S.lv = {}; UPGRADES.forEach(u => S.lv[u.id] = 0);
   ui.score.textContent = '0'; ui.coins.textContent = '0'; ui.combo.textContent = 'x1'; ui.wave.textContent = '1';
   S.tier = 0; S.tierHold = 0; S.tierGlow = 0; setTierLabel();
@@ -839,11 +1015,16 @@ function gameOver(){
   S.mode = 'over'; music(false); sfx.over();
   if (overTimer) clearTimeout(overTimer);
   save.totalServed = (save.totalServed || 0) + S.totalServed;
-  const before = rankFor(save.best || 0);
-  save.best = Math.max(save.best || 0, S.score);
-  S.promoted = S.score > 0 && rankFor(S.score).at > before.at;
+  save.runs = (save.runs || 0) + 1;
+  save.bestStreak = Math.max(save.bestStreak || 0, S.bestCombo || 0);
   const run = { s:S.score, w:S.wave, d:Date.now(), c:S.bestCombo || 1, t:Math.round(S.runT || 0), v:S.totalServed };
-  save.scores = [...(save.scores || []), run].sort((a,b) => b.s - a.s).slice(0, 10);
+  /* The two modes keep two ledgers. A marathon night that never shopped cannot be
+     ranked against a shopped run, and "best" only follows the mode you can shop in. */
+  const key = S.marathon ? 'scoresM' : 'scores';
+  const before = rankFor(save.best || 0);
+  if (!S.marathon) save.best = Math.max(save.best || 0, S.score);
+  S.promoted = !S.marathon && S.score > 0 && rankFor(S.score).at > before.at;
+  save[key] = [...(save[key] || []), run].sort((a,b) => b.s - a.s).slice(0, 10);
   save.longest = Math.max(save.longest || 0, S.wave);
   save.mostServed = Math.max(save.mostServed || 0, S.totalServed);
   save.longestRun = Math.max(save.longestRun || 0, run.t);
@@ -880,19 +1061,31 @@ function update(dt){
     const scale = S.slowmo > 0 ? 0.35 : 1;
     const d = dt * scale;
     S.spawnIn -= d;
-    const gap = Math.max(0.55, 2.05 - S.wave * 0.13);
+    /* The door opens slowly: the first half-minute of a night runs at a walking pace so
+       the queue never doubles before the player has found the rhythm. After that the
+       shift ramp does the work — and it ramps from density, not from shorter patience. */
+    const warm = S.runT < 32 ? 1.3 : 1;
+    const gap = Math.max(0.62, 2.75 - (S.wave - 1) * 0.15) * warm;
     if (S.spawnIn <= 0) { spawn(); S.spawnIn = gap * rnd(0.75, 1.25); }
     for (const c of S.customers) {
       c.blinkT -= d;
       if (c.blinkT <= 0) { c.blink = 0.12; c.blinkT = rnd(1.6, 4.6); }
       if (c.blink > 0) c.blink -= d;
+      if (c.squash > 0) c.squash = Math.max(0, c.squash - d * 2.6);
+      if (c.jit > 0) c.jit = Math.max(0, c.jit - d * 1.6);
       if (c.state === 'entering') { c.y += (COUNTER_Y - c.y) * Math.min(1, d * 9); if (Math.abs(c.y - COUNTER_Y) < 3) { c.y = COUNTER_Y; c.state = 'waiting'; } }
       else if (c.state === 'waiting') { c.patience -= d; if (c.patience <= 0) losePatience(c); }
       else if (c.state === 'happy' || c.state === 'angry') { c.leaveT += d; c.y -= d * (c.state === 'happy' ? 260 : 190); c.x += (c.state === 'happy' ? 60 : -60) * d; }
       c.bob += d * (c.state === 'waiting' && c.patience / c.maxPatience < 0.3 ? 9 : 3);
     }
     S.customers = S.customers.filter(c => !((c.state === 'happy' || c.state === 'angry') && c.leaveT > 0.9));
-    if (S.served >= 8 + S.wave) { S.served = 0; nextWave(); }
+    if (S.served >= (8 + S.wave)) {
+      S.served = 0;
+      /* Marathon is the same escalation without the shop break: the night just keeps
+         stacking shifts, so the only way it ends is the wall running out of stamps. */
+      if (S.marathon) { S.wave++; ui.wave.textContent = S.wave; sfx.wave(); banner(tf('bannerShift', { n: S.wave })); }
+      else nextWave();
+    }
   }
 
   for (const tr of S.trays) {
@@ -1153,9 +1346,13 @@ function drawCustomer(c){
   const hat = srnd(sd, 5) > 0.72, glasses = srnd(sd, 6) > 0.6, hairK = Math.floor(srnd(sd, 7) * 4);
   const pr = clamp(c.patience / c.maxPatience, 0, 1);
   const mood = c.state === 'happy' ? 2 : c.state === 'angry' ? 0 : pr > 0.55 ? 2 : pr > 0.28 ? 1 : 0;
+  /* Squash on the way out happy, a wired shake on the way out angry: the two exits
+     leave in different bodies, so the wall of stamps never needs a text explanation. */
+  const q = c.squash || 0, j = c.jit || 0;
   const fidget = (!S.reduced && c.state === 'waiting' && pr < 0.3) ? Math.sin(S.t * 22) * 1.7 : 0;
-  const wob = Math.sin(c.bob) * (S.reduced ? 1 : 2.5);
-  const x = c.x + fidget, y = c.y + wob;
+  const jx = (!S.reduced && j > 0) ? Math.sin(S.t * 38 + c.seed) * 2.6 * j : 0;
+  const wob = Math.sin(c.bob) * (S.reduced ? 1 : 2.5) - q * 4;
+  const x = c.x + fidget + jx, y = c.y + wob;
   cx.save();
   cx.globalAlpha = c.state === 'happy' || c.state === 'angry' ? Math.max(0, 1 - c.leaveT) : 1;
 
@@ -1163,7 +1360,9 @@ function drawCustomer(c){
   sh.addColorStop(0, 'rgba(0,0,0,.34)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
   cx.fillStyle = sh; cx.beginPath(); cx.ellipse(x, y + 46, 34, 9, 0, 0, 6.284); cx.fill();
 
-  cx.save(); cx.translate(x, y); cx.scale(tall, tall); cx.translate(-x, -y);
+  cx.save(); cx.translate(x, y + 46);
+  cx.scale(tall * (1 + q * 0.12), tall * (1 - q * 0.16));
+  cx.translate(-x, -(y + 46));
   /* torso + arms */
   const tg = cx.createLinearGradient(0, y - 6, 0, y + 46);
   tg.addColorStop(0, tint(shirt, 0.22)); tg.addColorStop(0.6, shirt); tg.addColorStop(1, shade(shirt, 0.42));
@@ -1235,6 +1434,9 @@ function drawCustomer(c){
   /* order bubble */
   const bx = x, by = y - 74;
   cx.save();
+  /* The bubble is still on the customer as they turn to leave; letting it pop once
+     with the serve is the frame where "order received" is actually readable. */
+  if (q > 0) { cx.translate(bx, by); cx.scale(1 + q * 0.15, 1 - q * 0.06); cx.translate(-bx, -by); }
   const bgd = cx.createLinearGradient(0, by - 24, 0, by + 22);
   bgd.addColorStop(0, '#fffaf1'); bgd.addColorStop(1, '#efdfc7');
   cx.shadowColor = 'rgba(0,0,0,.5)'; cx.shadowBlur = 12; cx.shadowOffsetY = 5;
@@ -1258,12 +1460,12 @@ function drawCustomer(c){
   }
   if (c.type === 'rush') {
     cx.fillStyle = '#d9765b'; rrAt(cx, bx + 14, by - 32, 22, 15, 7); cx.fill();
-    cx.fillStyle = '#fff6ea'; cx.font = F(700, 11); cx.textAlign = 'center';
+    cx.fillStyle = '#fff6ea'; cx.font = F(700, 12.5); cx.textAlign = 'center';
     cx.fillText(c.state === 'waiting' && pr < 0.3 ? '!!' : '!', bx + 25, by - 21);
   }
   if (c.type === 'golden') {
     cx.fillStyle = '#e8b04b'; rrAt(cx, bx - 38, by - 32, 26, 15, 7); cx.fill();
-    cx.fillStyle = '#2b1d16'; cx.font = F(700, 10.5); cx.textAlign = 'center';
+    cx.fillStyle = '#2b1d16'; cx.font = F(700, 12.5); cx.textAlign = 'center';
     cx.fillText('3x', bx - 25, by - 21);
   }
   cx.restore();
@@ -1279,7 +1481,11 @@ function drawButtons(){
     const x = x0 + i * (bw + gap), yy = y + lift;
     const pulse = want && !S.reduced ? 1 + Math.sin(S.t * 6 + i) * 0.012 : 1;
     cx.save();
-    cx.translate(x + bw / 2, yy + h / 2); cx.scale(pulse, pulse); cx.translate(-(x + bw / 2), -(yy + h / 2));
+    /* The chip is screwed to the bar, so it compresses toward its base when hit —
+       a squat, not a lift. That is the whole "pressed" read at small sizes. */
+    cx.translate(x + bw / 2, yy + h);
+    cx.scale(pulse * (1 + press * 0.05), pulse * (1 - press * 0.07));
+    cx.translate(-(x + bw / 2), -(yy + h));
     if (want) { cx.shadowColor = it.color; cx.shadowBlur = press ? 6 : 16; }
     cx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, yy + 9, bw, h, 18); cx.fill();
     cx.shadowBlur = 0;
@@ -1298,13 +1504,15 @@ function drawButtons(){
     cx.fillStyle = '#1a1008'; cx.textAlign = 'center';
     cx.font = F(700, 13); cx.fillText(nm(it), x + bw / 2, yy + h * 0.74);
     cx.globalAlpha = 0.5;
-    rr(x + bw / 2 - 9, yy + h * 0.79, 18, 14, 4); cx.fillStyle = 'rgba(26,16,8,.14)'; cx.fill();
-    cx.fillStyle = '#1a1008'; cx.font = F(700, 10);
+    const ks = Math.max(18, FS * 1.25);
+    rr(x + bw / 2 - ks / 2, yy + h * 0.79, ks, ks * 0.78, 4); cx.fillStyle = 'rgba(26,16,8,.14)'; cx.fill();
+    cx.fillStyle = '#1a1008'; cx.font = F(700, 11);
     cx.fillText(String(i + 1), x + bw / 2, yy + h * 0.92); cx.globalAlpha = 1;
     if (want > 1) {
-      cx.fillStyle = '#e2574c'; cx.beginPath(); cx.arc(x + bw - 12, yy + 12, 10, 0, 6.284); cx.fill();
-      cx.fillStyle = '#fff6ea'; cx.font = F(700, 11);
-      cx.fillText(String(want), x + bw - 12, yy + 16);
+      const br = Math.max(10, FS * 0.62);
+      cx.fillStyle = '#e2574c'; cx.beginPath(); cx.arc(x + bw - 12, yy + 12, br, 0, 6.284); cx.fill();
+      cx.fillStyle = '#fff6ea'; cx.font = F(700, 12);
+      cx.fillText(String(want), x + bw - 12, yy + 12 + br * 0.36);
     }
     it._hit = { x, y, w: bw, h };
     cx.restore();
@@ -1397,7 +1605,10 @@ function draw(){
   for (const f of S.floats) {
     const a = clamp(f.life, 0, 1);
     cx.globalAlpha = a; cx.textAlign = 'center';
-    cx.font = F(700, f.size);
+    /* Floats arrive oversized and settle, the way the eye catches a thrown object —
+       a static label fading up is what every tutorial overlay does. */
+    const pop = 1 + clamp((f.life - 0.82) / 0.18, 0, 1) * 0.32;
+    cx.font = F(700, f.size * pop);
     /* A milestone word is wide once the phone scale is on it; the slot that earned it
        is near the edge, so the text is pulled inside the field instead of being cut. */
     const half = cx.measureText(f.text).width / 2 + 8;
@@ -1449,22 +1660,25 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&l
 function showMenu(){
   S.mode = 'menu'; music(false);
   const best = save.best || 0;
+  const mRuns = (save.scoresM || []).length;
   overlayOn(`
     <h1>CAFE <span class="r">RUSH</span></h1>
     <p class="sub">${t('tagline')}</p>
-    <p>${t('blurb')}</p>
+    <p class="blurb">${t('blurb')}</p>
     <div class="split">
       <div><span class="sub">${t('controls')}</span><br><span class="keys"><kbd>1</kbd>–<kbd>5</kbd></span><br><span class="keys">${t('keysRow')}</span></div>
       <div><span class="sub">${t('best')}</span><br><b style="font-size:1.5em;color:var(--amber)">${best}</b><br>
         <span class="keys">${best ? rankLine(rankFor(best)) : tf('allTime', { n: save.totalServed || 0 })}</span></div>
     </div>
     <div class="row"><button class="btn" data-act="start">${t('start')}</button>
-    ${best ? `<button class="btn ghost" data-act="scores">${t('highScores')}</button>` : ''}
+    <button class="btn ghost" data-act="start-m">${t('startM')}</button>
+    ${(best || mRuns) ? `<button class="btn ghost" data-act="scores">${t('highScores')}</button>` : ''}
     <button class="btn ghost" data-act="help">${t('how')}</button>
     <button class="btn ghost" data-act="reduced">${S.reduced ? t('motionReduced') : t('motionFull')}</button></div>
-    <p style="margin-top:1.5em;letter-spacing:.24em;font-size:.7em;opacity:.55;text-transform:uppercase">${t('studio')}</p>
+    <p class="sub menutag">${t('marathonTag')}</p>
+    <p class="sub studio">${t('studio')}</p>
     <p class="sub">${t('madeBy')}</p>
-    <p class="sub" style="opacity:.6;font-size:.82em">${t('credits')}</p>`);
+    <p class="sub credits">${t('credits')}</p>`);
 }
 function showShop(){
   const offers = [];
@@ -1482,10 +1696,12 @@ function showShop(){
     <div class="row"><button class="btn" data-act="next">${tf('clockIn', { n: S.wave })}</button></div>`);
 }
 function showOver(){
-  const isBest = S.score >= (save.best || 0) && S.score > 0;
+  const isBest = !S.marathon && S.score >= (save.best || 0) && S.score > 0;
   const rk = rankFor(S.score);
-  overlayOn(`
-    <h2>${isBest ? t('newBest') : t('lastCall')}</h2>
+  /* The two numbers that used to share one label are two different failures: a walk-out
+     costs the house a stamp, a wrong tap only costs the combo. The report says which. */
+  overlayOn(`<div class="over-card">
+    <h2>${isBest ? t('newBest') : t('lastCall')}${S.marathon ? ' · ' + t('modeMarathon') : ''}</h2>
     <h1 style="color:var(--amber)">${S.score}</h1>
     <p class="rank" style="color:${rk.col}"><i class="rk" style="background:${rk.col}"></i>${rankName(rk)}</p>
     ${S.promoted ? `<p class="up">${tf('promoted', { r: rankName(rk) })}</p>` : ''}
@@ -1495,27 +1711,60 @@ function showOver(){
       <tr><td>${t('lblServed')}</td><td>${S.totalServed}</td></tr>
       <tr><td>${t('lblCombo')}</td><td>x${S.bestCombo || 1}</td></tr>
       <tr><td>${t('lblCoins')}</td><td>${S.coins}</td></tr>
-      <tr><td>${t('lblMissed')}</td><td>${S.missed}</td></tr>
+      <tr><td>${t('lblWalked')}</td><td>${S.missed}</td></tr>
+      <tr><td>${t('lblWrong')}</td><td>${S.mistakes}</td></tr>
     </table>
-    <div class="row"><button class="btn" data-act="start">${t('anotherShift')}</button>
+    <div class="row"><button class="btn" data-act="${S.marathon ? 'start-m' : 'start'}">${S.marathon ? t('again') : t('anotherShift')}</button>
     <button class="btn ghost" data-act="scores">${t('highScores')}</button>
     <button class="btn ghost" data-act="menu">${t('menu')}</button></div>
-    <p class="sub" style="margin-top:1.2em">${t('feedback')}</p>`);
+    <p class="sub" style="margin-top:.9em">${t('feedback')}</p></div>`);
 }
 function rankLine(r){ return `<span class="rank" style="justify-content:flex-start;color:${r.col}"><i class="rk" style="background:${r.col}"></i>${rankName(r)}</span>`; }
+/* One save object, three views: the ten best runs per mode, the raw records the device
+   holds, and the rank ladder with what is claimed. Nothing here exists before the first
+   finished run — an empty device opens on an empty board, which is the only honest
+   first impression a local leaderboard can give. */
 function showScores(){
   S.mode = 'scores';
-  const list = save.scores || [];
-  const best = save.best || 0;
+  const mode = S.bmode === 'marathon' ? 'marathon' : 'classic';
+  const list = (mode === 'marathon' ? save.scoresM : save.scores) || [];
+  const best = Math.max(list.length ? list[0].s : 0, mode === 'classic' ? (save.best || 0) : 0);
   const rk = rankFor(best);
   const next = RANKS.find(r => r.at > best);
-  const head = `<tr><th>#</th><th>${t('kScore')}</th><th>${t('kShift')}</th><th>${t('lblCombo')}</th><th>${t('lblTime')}</th><th>${t('lblDate')}</th></tr>`;
-  const rows = list.map((r, i) => `<tr><td>${i + 1}</td><td>${r.s}</td><td>${r.w}</td><td>x${r.c || 1}</td><td>${r.t ? clock(r.t) : '—'}</td><td>${r.d ? dayOf(r.d) : '—'}</td></tr>`).join('');
+  const tab = ['runs', 'records', 'ranks'].includes(S.btab) ? S.btab : 'runs';
+  const tabs = `<div class="tabs">${['runs', 'records', 'ranks'].map(k =>
+    `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${t('tab' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>`;
+  const modes = `<div class="modes"><button class="mchip${mode === 'classic' ? ' on' : ''}" data-mode="classic">${t('modeClassic')}</button>` +
+    `<button class="mchip${mode === 'marathon' ? ' on' : ''}" data-mode="marathon">${t('modeMarathon')}</button></div>`;
+  let body = '';
+  if (tab === 'runs') {
+    const head = `<tr><th>#</th><th>${t('kScore')}</th><th>${t('kShift')}</th><th>${t('lblCombo')}</th><th>${t('lblTime')}</th><th>${t('lblDate')}</th></tr>`;
+    const rows = list.map((r, i) => `<tr><td>${i + 1}</td><td>${r.s}</td><td>${r.w}</td><td>x${r.c || 1}</td><td>${r.t ? clock(r.t) : '—'}</td><td>${r.d ? dayOf(r.d) : '—'}</td></tr>`).join('');
+    body = rows ? `<table class="board">${head}${rows}</table>` : `<p>${t('noRuns')}</p>`;
+  } else if (tab === 'records') {
+    const mBest = (save.scoresM || []).length ? Math.max(...save.scoresM.map(r => r.s)) : 0;
+    const cells = [
+      [t('recScore'), best],
+      [t('recStreak'), save.bestStreak || 0],
+      [t('recShift'), save.longest || 0],
+      [t('recServed'), save.mostServed || 0],
+      [t('recTime'), clock(save.longestRun || 0)],
+      [t('recRuns'), save.runs || 0],
+    ];
+    body = `<div class="rec-grid">${cells.map(([label, v]) => `<div class="rec"><b>${v}</b><span>${label}</span></div>`).join('')}</div>` +
+      (mBest ? `<p class="sub" style="text-align:center">${t('modeMarathon')} · ${mBest}</p>` : '');
+  } else {
+    const rows = RANKS.map((r, i) => {
+      const got = best >= r.at, here = rk === r;
+      return `<tr class="${here ? 'here' : got ? 'got' : ''}"><td>${i + 1}</td><td style="color:${r.col}">${rankName(r)}</td><td>${r.at}</td><td>${got ? '✓' : here ? '●' : ''}</td></tr>`;
+    }).join('');
+    body = `<table class="board ladder"><tr><th>#</th><th>${t('lblRank')}</th><th>${t('kScore')}</th><th></th></tr>${rows}</table>`;
+  }
   overlayOn(`<h2>${t('highScores')}</h2>
+    ${modes}${tabs}
     <p class="rank" style="color:${rk.col}"><i class="rk" style="background:${rk.col}"></i>${rankName(rk)}</p>
     <p class="sub">${next ? tf('lblNext', { n: next.at - best, r: rankName(next) }) : t('lblMaxed')}</p>
-    ${rows ? `<table class="board">${head}${rows}</table>` : `<p>${t('noRuns')}</p>`}
-    ${list.length > 1 ? `<p class="sub">${tf('lblRecords', { w: save.longest || 0, v: save.mostServed || 0, m: clock(save.longestRun || 0) })}</p>` : ''}
+    ${body}
     <p class="sub" style="opacity:.55">${t('localNote')}</p>
     <div class="row"><button class="btn" data-act="start">${t('start')}</button>
     <button class="btn ghost" data-act="menu">${t('back')}</button></div>`);
@@ -1531,6 +1780,12 @@ function showHelp(){
 
 /* ---------- input ---------- */
 ui.card.addEventListener('click', e => {
+  /* Board tabs and mode chips are view state, not actions: they repaint the same card
+     and never touch the run or the save. */
+  const tb = e.target.closest('[data-tab]');
+  if (tb) { S.btab = tb.dataset.tab; sfx.click(); showScores(); return; }
+  const mc = e.target.closest('[data-mode]');
+  if (mc) { S.bmode = mc.dataset.mode; sfx.click(); showScores(); return; }
   const opt = e.target.closest('[data-buy]');
   if (opt && !opt.classList.contains('no')) {
     const id = opt.dataset.buy, cost = +opt.dataset.cost;
@@ -1546,12 +1801,13 @@ ui.card.addEventListener('click', e => {
   if (!act) return;
   const a = act.dataset.act; sfx.click();
   if (a === 'start') startRun();
+  else if (a === 'start-m') startRun(true);
   else if (a === 'next') { overlayOff(); S.mode = 'play'; music(true); banner(tf('bannerShift', { n: S.wave })); }
   else if (a === 'menu') showMenu();
   else if (a === 'scores') showScores();
   else if (a === 'help') showHelp();
   else if (a === 'back-from-help') backFromHelp();
-  else if (a === 'reduced') { S.reduced = !S.reduced; save.reduced = S.reduced; store.write(save); showMenu(); }
+  else if (a === 'reduced') { S.reduced = !S.reduced; save.reduced = S.reduced; store.write(save); applyMotion(); showMenu(); }
 });
 
 function canvasPoint(e){
@@ -1641,11 +1897,29 @@ function fit(){
       : [{ x: 170, y: 40 }, { x: 330, y: 34 }, { x: 640, y: 34 }, { x: 810, y: 44 }];
     buildBackdrop();
   }
+  /* Phone upright: the column fit is measured, not guessed. HUD height depends on the
+     safe-area insets and on whether the hint wraps to one line or two — static vh
+     subtraction cannot know either, and when it was wrong the hint fell off-screen.
+     The box is written in px at exactly 900:1280 so the art never stretches. */
+  if (portrait) {
+    const chrome = (ui.hud ? ui.hud.offsetHeight : 0) + ui.hint.offsetHeight + 10;
+    const avail = Math.max(260, innerHeight - chrome);
+    let ch = Math.min(avail, innerWidth * (1280 / 900));
+    let cw = Math.round(ch * (900 / 1280));
+    const maxW = Math.min(innerWidth, 470);
+    if (cw > maxW) { cw = maxW; ch = Math.round(cw * (1280 / 900)); }
+    cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  } else {
+    cv.style.width = ''; cv.style.height = '';
+  }
   cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
   /* Sideways on a phone the HUD floats over the top of the canvas, so the neon sign
      has to sit below it or the SHIFT chip lands on the wordmark. */
   SHORT = !PORTRAIT && cv.clientHeight <= 430;
-  TS = clamp(cv.clientWidth ? W * 11 / (13 * cv.clientWidth) : 1, 1, 2.4);
+  TS = clamp(cv.clientWidth ? W * 11 / (13 * cv.clientWidth) : 1, 1, 3.2);
+  /* Design-space floor that lands at ~9.6 CSS px on this device, recomputed on every
+     resize so a phone that grows its canvas also grows its type back out of illegible. */
+  FS = Math.max(9, Math.ceil(9.6 * W / Math.max(1, cv.clientWidth)));
 }
 addEventListener('resize', fit);
 let last = performance.now();
@@ -1653,7 +1927,7 @@ function loop(now){
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   update(dt); draw(); requestAnimationFrame(loop);
 }
-fit(); buildBackdrop(); applyLang(); showMenu(); setLives(); setMutedLabel(); requestAnimationFrame(loop);
+fit(); buildBackdrop(); applyMotion(); applyLang(); showMenu(); setLives(); setMutedLabel(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>

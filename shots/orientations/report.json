@@ -1,0 +1,1054 @@
+{
+ "insetSupport": "yes",
+ "results": [
+  {
+   "vp": "iphone-portrait",
+   "size": "390x844",
+   "portrait": true,
+   "frames": {
+    "menu": {
+     "shotPx": "780x1688",
+     "bg": "#140d08",
+     "inkPct": 18.9,
+     "inkBoxCss": [
+      20,
+      74,
+      349,
+      723
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.8,
+     "labels": 20
+    },
+    "play": {
+     "shotPx": "780x1688",
+     "bg": "#170f0a",
+     "inkPct": 60.9,
+     "inkBoxCss": [
+      0,
+      55,
+      390,
+      746
+     ],
+     "edgeInkPx": [
+      645,
+      1692,
+      0,
+      0
+     ],
+     "smallestFont": 9.8,
+     "labels": 163,
+     "canvas": [
+      0,
+      249,
+      390,
+      521
+     ],
+     "canvasOffCenter": [
+      0,
+      87
+     ],
+     "canvasAreaPct": 62,
+     "design": [
+      900,
+      1280,
+      "portrait",
+      "TS=1.95"
+     ]
+    },
+    "wave": {
+     "shotPx": "780x1688",
+     "bg": "#170f0a",
+     "inkPct": 62.1,
+     "inkBoxCss": [
+      0,
+      59,
+      390,
+      738
+     ],
+     "edgeInkPx": [
+      692,
+      1809,
+      0,
+      0
+     ],
+     "smallestFont": 9.8,
+     "labels": 141,
+     "canvas": [
+      0,
+      211,
+      390,
+      555
+     ],
+     "canvasOffCenter": [
+      0,
+      67
+     ],
+     "canvasAreaPct": 66,
+     "design": [
+      900,
+      1280,
+      "portrait",
+      "TS=1.95"
+     ]
+    },
+    "over": {
+     "shotPx": "780x1688",
+     "bg": "#150e09",
+     "inkPct": 11.6,
+     "inkBoxCss": [
+      20,
+      75,
+      349,
+      722
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.4,
+     "labels": 4
+    },
+    "board": {
+     "shotPx": "780x1688",
+     "bg": "#150e09",
+     "inkPct": 12.9,
+     "inkBoxCss": [
+      20,
+      75,
+      349,
+      722
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.4,
+     "labels": 4
+    }
+   },
+   "notes": [
+    "env()=t:47px r:0px b:34px l:0px",
+    "design=[900,1280,\"portrait\",\"TS=1.95\"] canvas=[0,211,390,555] areaPct=66 hudBottom=211",
+    "tierChip=GOLD BARISTA [110,102..280,136]",
+    "board rows=4 card={\"l\":30,\"r\":360,\"t\":209,\"b\":635,\"ox\":0,\"oy\":0}"
+   ],
+   "status": "FAIL",
+   "fail": [
+    "DOM-UNDER-INSET menu: #hint \"tap a drink to ser\" [0,776..390,840] vs safe [0,47..390,810]",
+    "CLIPPED menu: \"TODAY\" box[1004.2,490.6..1119.8,512.6] vs canvas 390x555 | \"Espresso\" box[1005,535.4..1098,557.2] vs canvas 390x555 | \"3\" box[1592.8,539.1..1604,556.3] vs canvas 390x555 | \"Tea\" box[1004.2,567.4..1042.2,584.3] vs canvas 390x555 | \"2\" box[1593.3,571.1..1604.3,584] vs canvas 390x555",
+    "CANVAS-UNDER-INSET menu: \"TODAY\" box[1004.2,490.6..1119.8,512.6] vs safe [0,47..390,521] | \"Espresso\" box[1005,535.4..1098,557.2] vs safe [0,47..390,521] | \"3\" box[1592.8,539.1..1604,556.3] vs safe [0,47..390,521] | \"Tea\" box[1004.2,567.4..1042.2,584.3] vs safe [0,47..390,521] | \"2\" box[1593.3,571.1..1604.3,584] vs safe [0,47..390,521]",
+    "DOM-UNDER-INSET play: #hint \"tap a drink to ser\" [0,780..390,844] vs safe [0,47..390,810]",
+    "CLIPPED play: \"3\" box[227.2,515.6..232.7,522.8] vs canvas 390x521 | \"4\" box[297.3,515.6..303.2,522.8] vs canvas 390x521 | \"3\" box[192.1,515.6..197.6,522.8] vs canvas 390x521 | \"4\" box[262.2,515.7..268.1,522.8] vs canvas 390x521 | \"5\" box[332.7,515.9..337.9,522.9] vs canvas 390x521",
+    "CANVAS-UNDER-INSET play: \"CAFE RUSH\" box[111.1,32..278.9,51.7] vs safe [0,47..390,487] | \"Espresso\" box[64.9,495.5..114.5,505.4] vs safe [0,47..390,487] | \"1\" box[87.8,515.6..91.9,521] vs safe [0,47..390,487] | \"Tea\" box[149.9,495.5..169.8,503.2] vs safe [0,47..390,487] | \"2\" box[157.3,515.6..162.6,521] vs safe [0,47..390,487]",
+    "DOM-UNDER-INSET wave: #hint \"tap a drink to ser\" [0,776..390,840] vs safe [0,47..390,810]",
+    "CANVAS-UNDER-INSET wave: \"CAFE RUSH\" box[111.1,32..278.9,51.7] vs safe [0,47..390,521] | \"3\" box[192.1,515.6..197.6,522.8] vs safe [0,47..390,521] | \"4\" box[262.2,515.5..268.1,522.7] vs safe [0,47..390,521] | \"5\" box[332.7,515.7..338,522.8] vs safe [0,47..390,521] | \"5\" box[332.7,515.8..338,522.8] vs safe [0,47..390,521]",
+    "DOM-UNDER-INSET over: #hint \"tap a drink to ser\" [0,776..390,840] vs safe [0,47..390,810]",
+    "CANVAS-UNDER-INSET over: \"CAFE RUSH\" box[111.1,32..278.9,51.7] vs safe [0,47..390,521]",
+    "DOM-UNDER-INSET board: #hint \"tap a drink to ser\" [0,776..390,840] vs safe [0,47..390,810]",
+    "CANVAS-UNDER-INSET board: \"CAFE RUSH\" box[111.1,32..278.9,51.7] vs safe [0,47..390,521]"
+   ]
+  },
+  {
+   "vp": "iphone-landscape",
+   "size": "844x390",
+   "portrait": false,
+   "frames": {
+    "menu": {
+     "shotPx": "1688x780",
+     "bg": "#170f0a",
+     "inkPct": 13.8,
+     "inkBoxCss": [
+      203,
+      26,
+      438,
+      300
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.1,
+     "labels": 11
+    },
+    "play": {
+     "shotPx": "1688x780",
+     "bg": "#160e09",
+     "inkPct": 69.3,
+     "inkBoxCss": [
+      75,
+      0,
+      694,
+      389
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      2688,
+      0
+     ],
+     "smallestFont": 10,
+     "labels": 155,
+     "canvas": [
+      75,
+      0,
+      693,
+      390
+     ],
+     "canvasOffCenter": [
+      0,
+      0
+     ],
+     "canvasAreaPct": 82,
+     "design": [
+      960,
+      540,
+      "landscape",
+      "TS=1.17"
+     ]
+    },
+    "wave": {
+     "shotPx": "1688x780",
+     "bg": "#160e09",
+     "inkPct": 67.3,
+     "inkBoxCss": [
+      75,
+      0,
+      694,
+      389
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      2688,
+      0
+     ],
+     "smallestFont": 10,
+     "labels": 122,
+     "canvas": [
+      75,
+      0,
+      693,
+      390
+     ],
+     "canvasOffCenter": [
+      0,
+      0
+     ],
+     "canvasAreaPct": 82,
+     "design": [
+      960,
+      540,
+      "landscape",
+      "TS=1.17"
+     ]
+    },
+    "over": {
+     "shotPx": "1688x780",
+     "bg": "#170f0a",
+     "inkPct": 11.6,
+     "inkBoxCss": [
+      125,
+      29,
+      596,
+      307
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.1,
+     "labels": 4
+    },
+    "board": {
+     "shotPx": "1688x780",
+     "bg": "#170f0a",
+     "inkPct": 14.1,
+     "inkBoxCss": [
+      125,
+      26,
+      596,
+      314
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.1,
+     "labels": 4
+    }
+   },
+   "notes": [
+    "env()=t:0px r:47px b:21px l:47px",
+    "design=[960,540,\"landscape\",\"TS=1.17\"] canvas=[75,0,693,390] areaPct=82 hudBottom=109",
+    "tierChip=GOLD BARISTA [0,0..0,0]",
+    "board rows=4 card={\"l\":165,\"r\":679,\"t\":21,\"b\":334,\"ox\":0,\"oy\":0}"
+   ],
+   "status": "FAIL",
+   "fail": [
+    "CLIPPED menu: \"TODAY\" box[1164.2,182.4..1303,208.7] vs canvas 693x390 | \"Espresso\" box[1165.2,228.6..1273.7,254.1] vs canvas 693x390 | \"3\" box[1712.9,232.9..1726,253] vs canvas 693x390 | \"Tea\" box[1164.2,260.6..1208.6,280.4] vs canvas 693x390 | \"2\" box[1713.5,264.9..1726.3,280] vs canvas 693x390",
+    "CANVAS-UNDER-INSET menu: \"TODAY\" box[1164.2,182.4..1303,208.7] vs safe [47,0..646,369] | \"Espresso\" box[1165.2,228.6..1273.7,254.1] vs safe [47,0..646,369] | \"3\" box[1712.9,232.9..1726,253] vs safe [47,0..646,369] | \"Tea\" box[1164.2,260.6..1208.6,280.4] vs safe [47,0..646,369] | \"2\" box[1713.5,264.9..1726.3,280] vs safe [47,0..646,369]"
+   ]
+  },
+  {
+   "vp": "android-portrait",
+   "size": "360x640",
+   "portrait": true,
+   "frames": {
+    "menu": {
+     "shotPx": "720x1280",
+     "bg": "#150e09",
+     "inkPct": 20.8,
+     "inkBoxCss": [
+      23,
+      74,
+      313,
+      509
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.9,
+     "labels": 20
+    },
+    "play": {
+     "shotPx": "720x1280",
+     "bg": "#170f0a",
+     "inkPct": 38.7,
+     "inkBoxCss": [
+      23,
+      32,
+      313,
+      551
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 9.7,
+     "labels": 161,
+     "canvas": [
+      51,
+      226,
+      259,
+      326
+     ],
+     "canvasOffCenter": [
+      0,
+      69
+     ],
+     "canvasAreaPct": 37,
+     "design": [
+      900,
+      1280,
+      "portrait",
+      "TS=2.94"
+     ]
+    },
+    "wave": {
+     "shotPx": "720x1280",
+     "bg": "#170f0a",
+     "inkPct": 39.8,
+     "inkBoxCss": [
+      23,
+      32,
+      313,
+      551
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 9.7,
+     "labels": 148,
+     "canvas": [
+      51,
+      184,
+      259,
+      368
+     ],
+     "canvasOffCenter": [
+      0,
+      48
+     ],
+     "canvasAreaPct": 41,
+     "design": [
+      900,
+      1280,
+      "portrait",
+      "TS=2.94"
+     ]
+    },
+    "over": {
+     "shotPx": "720x1280",
+     "bg": "#150e09",
+     "inkPct": 15,
+     "inkBoxCss": [
+      23,
+      49,
+      313,
+      534
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.6,
+     "labels": 14
+    },
+    "board": {
+     "shotPx": "720x1280",
+     "bg": "#150e09",
+     "inkPct": 16.3,
+     "inkBoxCss": [
+      23,
+      49,
+      313,
+      534
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.6,
+     "labels": 15
+    }
+   },
+   "notes": [
+    "env()=t:24px r:0px b:48px l:0px",
+    "design=[900,1280,\"portrait\",\"TS=2.94\"] canvas=[51,184,259,368] areaPct=41 hudBottom=184",
+    "tierChip=GOLD BARISTA [95,79..265,113]",
+    "board rows=4 card={\"l\":28,\"r\":332,\"t\":89,\"b\":551,\"ox\":0,\"oy\":0}"
+   ],
+   "status": "FAIL",
+   "fail": [
+    "DOM-UNDER-INSET menu: #hint \"tap a drink to ser\" [0,562..360,640] vs safe [0,24..360,592]",
+    "CLIPPED menu: \"TODAY\" box[1004.2,490.6..1119.8,512.6] vs canvas 259x368 | \"Espresso\" box[1005,535.4..1098,557.2] vs canvas 259x368 | \"3\" box[1592.8,539.1..1604,556.3] vs canvas 259x368 | \"Tea\" box[1004.2,567.4..1042.2,584.3] vs canvas 259x368 | \"2\" box[1593.3,571.1..1604.3,584] vs canvas 259x368",
+    "CANVAS-UNDER-INSET menu: \"TODAY\" box[1004.2,490.6..1119.8,512.6] vs safe [0,24..259,320] | \"Espresso\" box[1005,535.4..1098,557.2] vs safe [0,24..259,320] | \"3\" box[1592.8,539.1..1604,556.3] vs safe [0,24..259,320] | \"Tea\" box[1004.2,567.4..1042.2,584.3] vs safe [0,24..259,320] | \"2\" box[1593.3,571.1..1604.3,584] vs safe [0,24..259,320]",
+    "DOM-UNDER-INSET play: #hint \"tap a drink to ser\" [0,562..360,640] vs safe [0,24..360,592]",
+    "CLIPPED play: \"Espresso\" box[34.5,326..84.6,335.9] vs canvas 259x326 | \"1\" box[57.7,340.2..61.7,345.5] vs canvas 259x326 | \"Tea\" box[96.1,326..116.2,333.7] vs canvas 259x326 | \"2\" box[103.7,340.2..108.8,345.5] vs canvas 259x326 | \"Croissant\" box[126.2,325.3..179.7,333.8] vs canvas 259x326",
+    "CANVAS-UNDER-INSET play: \"CAFE RUSH\" box[45.1,14.7..214,34.4] vs safe [0,24..259,278] | \"Espresso\" box[34.5,326..84.6,335.9] vs safe [0,24..259,278] | \"1\" box[57.7,340.2..61.7,345.5] vs safe [0,24..259,278] | \"Tea\" box[96.1,326..116.2,333.7] vs safe [0,24..259,278] | \"2\" box[103.7,340.2..108.8,345.5] vs safe [0,24..259,278]",
+    "DOM-UNDER-INSET wave: #hint \"tap a drink to ser\" [0,562..360,640] vs safe [0,24..360,592]",
+    "CANVAS-UNDER-INSET wave: \"CAFE RUSH\" box[45.1,14.7..214,34.4] vs safe [0,24..259,320] | \"Espresso\" box[11.2,326..61.3,335.9] vs safe [0,24..259,320] | \"1\" box[34.4,340.2..38.4,345.5] vs safe [0,24..259,320] | \"Tea\" box[72.7,325.7..93,333.5] vs safe [0,24..259,320] | \"2\" box[80.3,340..85.6,345.4] vs safe [0,24..259,320]",
+    "DOM-UNDER-INSET over: #hint \"tap a drink to ser\" [0,562..360,640] vs safe [0,24..360,592]",
+    "CANVAS-UNDER-INSET over: \"CAFE RUSH\" box[45.1,14.7..214,34.4] vs safe [0,24..259,320]",
+    "DOM-UNDER-INSET board: #hint \"tap a drink to ser\" [0,562..360,640] vs safe [0,24..360,592]",
+    "CANVAS-UNDER-INSET board: \"CAFE RUSH\" box[45.1,14.7..214,34.4] vs safe [0,24..259,320]"
+   ]
+  },
+  {
+   "vp": "android-landscape",
+   "size": "640x360",
+   "portrait": false,
+   "frames": {
+    "menu": {
+     "shotPx": "1280x720",
+     "bg": "#170f0a",
+     "inkPct": 18.8,
+     "inkBoxCss": [
+      101,
+      0,
+      540,
+      356
+     ],
+     "edgeInkPx": [
+      0,
+      1424,
+      16,
+      0
+     ],
+     "smallestFont": 10,
+     "labels": 11
+    },
+    "play": {
+     "shotPx": "1280x720",
+     "bg": "#7fb069",
+     "inkPct": 99.4,
+     "inkBoxCss": [
+      0,
+      0,
+      640,
+      360
+     ],
+     "edgeInkPx": [
+      1440,
+      1440,
+      2560,
+      2560
+     ],
+     "smallestFont": 9.9,
+     "labels": 150,
+     "canvas": [
+      0,
+      0,
+      640,
+      360
+     ],
+     "canvasOffCenter": [
+      0,
+      0
+     ],
+     "canvasAreaPct": 100,
+     "design": [
+      960,
+      540,
+      "landscape",
+      "TS=1.27"
+     ]
+    },
+    "wave": {
+     "shotPx": "1280x720",
+     "bg": "#22160e",
+     "inkPct": 63.5,
+     "inkBoxCss": [
+      0,
+      0,
+      640,
+      360
+     ],
+     "edgeInkPx": [
+      263,
+      411,
+      1711,
+      68
+     ],
+     "smallestFont": 9.9,
+     "labels": 148,
+     "canvas": [
+      0,
+      0,
+      640,
+      360
+     ],
+     "canvasOffCenter": [
+      0,
+      0
+     ],
+     "canvasAreaPct": 100,
+     "design": [
+      960,
+      540,
+      "landscape",
+      "TS=1.27"
+     ]
+    },
+    "over": {
+     "shotPx": "1280x720",
+     "bg": "#150e09",
+     "inkPct": 15.9,
+     "inkBoxCss": [
+      46,
+      21,
+      551,
+      291
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10,
+     "labels": 21
+    },
+    "board": {
+     "shotPx": "1280x720",
+     "bg": "#150e09",
+     "inkPct": 21.1,
+     "inkBoxCss": [
+      46,
+      0,
+      594,
+      356
+     ],
+     "edgeInkPx": [
+      0,
+      1424,
+      16,
+      0
+     ],
+     "smallestFont": 10,
+     "labels": 23
+    }
+   },
+   "notes": [
+    "env()=t:0px r:24px b:24px l:24px",
+    "design=[960,540,\"landscape\",\"TS=1.27\"] canvas=[0,0,640,360] areaPct=100 hudBottom=108",
+    "tierChip=GOLD BARISTA [30,37..155,58]",
+    "board rows=4 card={\"l\":65,\"r\":575,\"t\":13,\"b\":315,\"ox\":0,\"oy\":0}"
+   ],
+   "status": "FAIL",
+   "fail": [
+    "CLIPPED menu: \"TODAY\" box[1164.2,180.9..1310.7,208.7] vs canvas 640x360 | \"Espresso\" box[1165.3,227.2..1281.6,254.5] vs canvas 640x360 | \"3\" box[1712.9,231.8..1727,253.3] vs canvas 640x360 | \"Tea\" box[1164.2,259.2..1211.8,280.4] vs canvas 640x360 | \"2\" box[1713.6,263.8..1727.3,280] vs canvas 640x360",
+    "CANVAS-UNDER-INSET menu: \"TODAY\" box[1164.2,180.9..1310.7,208.7] vs safe [24,0..616,336] | \"Espresso\" box[1165.3,227.2..1281.6,254.5] vs safe [24,0..616,336] | \"3\" box[1712.9,231.8..1727,253.3] vs safe [24,0..616,336] | \"Tea\" box[1164.2,259.2..1211.8,280.4] vs safe [24,0..616,336] | \"2\" box[1713.6,263.8..1727.3,280] vs safe [24,0..616,336]"
+   ]
+  },
+  {
+   "vp": "tablet-portrait",
+   "size": "768x1024",
+   "portrait": true,
+   "frames": {
+    "menu": {
+     "shotPx": "1536x2048",
+     "bg": "#150e09",
+     "inkPct": 9.5,
+     "inkBoxCss": [
+      106,
+      132,
+      556,
+      778
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 11,
+     "labels": 20
+    },
+    "play": {
+     "shotPx": "1536x2048",
+     "bg": "#170f0a",
+     "inkPct": 38.8,
+     "inkBoxCss": [
+      118,
+      114,
+      531,
+      796
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 9.8,
+     "labels": 172,
+     "canvas": [
+      149,
+      217,
+      470,
+      668
+     ],
+     "canvasOffCenter": [
+      0,
+      39
+     ],
+     "canvasAreaPct": 40,
+     "design": [
+      900,
+      1280,
+      "portrait",
+      "TS=1.62"
+     ]
+    },
+    "wave": {
+     "shotPx": "1536x2048",
+     "bg": "#170f0a",
+     "inkPct": 37.6,
+     "inkBoxCss": [
+      118,
+      114,
+      531,
+      796
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 9.8,
+     "labels": 153,
+     "canvas": [
+      149,
+      217,
+      470,
+      668
+     ],
+     "canvasOffCenter": [
+      0,
+      39
+     ],
+     "canvasAreaPct": 40,
+     "design": [
+      900,
+      1280,
+      "portrait",
+      "TS=1.62"
+     ]
+    },
+    "over": {
+     "shotPx": "1536x2048",
+     "bg": "#150e09",
+     "inkPct": 6.2,
+     "inkBoxCss": [
+      118,
+      127,
+      531,
+      783
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.4,
+     "labels": 4
+    },
+    "board": {
+     "shotPx": "1536x2048",
+     "bg": "#150e09",
+     "inkPct": 7.6,
+     "inkBoxCss": [
+      118,
+      127,
+      540,
+      783
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 10.4,
+     "labels": 4
+    }
+   },
+   "notes": [
+    "env()=t:0px r:0px b:0px l:0px",
+    "design=[900,1280,\"portrait\",\"TS=1.62\"] canvas=[149,217,470,668] areaPct=40 hudBottom=217",
+    "tierChip=GOLD BARISTA [0,0..0,0]",
+    "board rows=4 card={\"l\":104,\"r\":664,\"t\":301,\"b\":723,\"ox\":0,\"oy\":0}"
+   ],
+   "status": "FAIL",
+   "fail": [
+    "CLIPPED menu: \"TODAY\" box[1004.2,490.6..1119.8,512.6] vs canvas 470x668 | \"Espresso\" box[1005,535.4..1098,557.2] vs canvas 470x668 | \"3\" box[1592.8,539.1..1604,556.3] vs canvas 470x668 | \"Tea\" box[1004.2,567.4..1042.2,584.3] vs canvas 470x668 | \"2\" box[1593.3,571.1..1604.3,584] vs canvas 470x668",
+    "CANVAS-UNDER-INSET menu: \"TODAY\" box[1004.2,490.6..1119.8,512.6] vs safe [0,0..470,668] | \"Espresso\" box[1005,535.4..1098,557.2] vs safe [0,0..470,668] | \"3\" box[1592.8,539.1..1604,556.3] vs safe [0,0..470,668] | \"Tea\" box[1004.2,567.4..1042.2,584.3] vs safe [0,0..470,668] | \"2\" box[1593.3,571.1..1604.3,584] vs safe [0,0..470,668]"
+   ]
+  },
+  {
+   "vp": "tablet-landscape",
+   "size": "1024x768",
+   "portrait": false,
+   "frames": {
+    "menu": {
+     "shotPx": "2048x1536",
+     "bg": "#170f0a",
+     "inkPct": 10.3,
+     "inkBoxCss": [
+      178,
+      124,
+      669,
+      445
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 12.8,
+     "labels": 11
+    },
+    "play": {
+     "shotPx": "2048x1536",
+     "bg": "#110a07",
+     "inkPct": 68.3,
+     "inkBoxCss": [
+      0,
+      96,
+      1024,
+      576
+     ],
+     "edgeInkPx": [
+      744,
+      1662,
+      0,
+      0
+     ],
+     "smallestFont": 11.6,
+     "labels": 225,
+     "canvas": [
+      0,
+      96,
+      1024,
+      576
+     ],
+     "canvasOffCenter": [
+      0,
+      0
+     ],
+     "canvasAreaPct": 75,
+     "design": [
+      960,
+      540,
+      "landscape",
+      "TS=1"
+     ]
+    },
+    "wave": {
+     "shotPx": "2048x1536",
+     "bg": "#110a07",
+     "inkPct": 66.8,
+     "inkBoxCss": [
+      0,
+      96,
+      1024,
+      576
+     ],
+     "edgeInkPx": [
+      744,
+      1662,
+      0,
+      0
+     ],
+     "smallestFont": 11.6,
+     "labels": 179,
+     "canvas": [
+      0,
+      96,
+      1024,
+      576
+     ],
+     "canvasOffCenter": [
+      0,
+      0
+     ],
+     "canvasAreaPct": 75,
+     "design": [
+      960,
+      540,
+      "landscape",
+      "TS=1"
+     ]
+    },
+    "over": {
+     "shotPx": "2048x1536",
+     "bg": "#170f0a",
+     "inkPct": 9.9,
+     "inkBoxCss": [
+      74,
+      123,
+      880,
+      488
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 12.8,
+     "labels": 5
+    },
+    "board": {
+     "shotPx": "2048x1536",
+     "bg": "#170f0a",
+     "inkPct": 11.3,
+     "inkBoxCss": [
+      74,
+      123,
+      880,
+      482
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 12.8,
+     "labels": 5
+    }
+   },
+   "notes": [
+    "env()=t:0px r:0px b:0px l:0px",
+    "design=[960,540,\"landscape\",\"TS=1\"] canvas=[0,96,1024,576] areaPct=75 hudBottom=161",
+    "tierChip=GOLD BARISTA [0,0..0,0]",
+    "board rows=4 card={\"l\":172,\"r\":852,\"t\":168,\"b\":600,\"ox\":0,\"oy\":0}"
+   ],
+   "status": "FAIL",
+   "fail": [
+    "CLIPPED menu: \"TODAY\" box[1164.2,186.6..1279.8,208.6] vs canvas 1024x576 | \"Espresso\" box[1165,231.4..1258,253.2] vs canvas 1024x576 | \"3\" box[1712.8,235.1..1724,252.3] vs canvas 1024x576 | \"Tea\" box[1164.2,263.4..1202.2,280.3] vs canvas 1024x576 | \"2\" box[1713.3,267.1..1724.3,280] vs canvas 1024x576",
+    "CANVAS-UNDER-INSET menu: \"TODAY\" box[1164.2,186.6..1279.8,208.6] vs safe [0,0..1024,576] | \"Espresso\" box[1165,231.4..1258,253.2] vs safe [0,0..1024,576] | \"3\" box[1712.8,235.1..1724,252.3] vs safe [0,0..1024,576] | \"Tea\" box[1164.2,263.4..1202.2,280.3] vs safe [0,0..1024,576] | \"2\" box[1713.3,267.1..1724.3,280] vs safe [0,0..1024,576]"
+   ]
+  },
+  {
+   "vp": "desktop",
+   "size": "1440x900",
+   "portrait": false,
+   "frames": {
+    "menu": {
+     "shotPx": "2880x1800",
+     "bg": "#170f0a",
+     "inkPct": 8.3,
+     "inkBoxCss": [
+      251,
+      77,
+      807,
+      652
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 18,
+     "labels": 11
+    },
+    "play": {
+     "shotPx": "2880x1800",
+     "bg": "#100a06",
+     "inkPct": 83.3,
+     "inkBoxCss": [
+      0,
+      45,
+      1440,
+      810
+     ],
+     "edgeInkPx": [
+      1198,
+      2495,
+      0,
+      0
+     ],
+     "smallestFont": 16.3,
+     "labels": 247,
+     "canvas": [
+      0,
+      45,
+      1440,
+      810
+     ],
+     "canvasOffCenter": [
+      0,
+      0
+     ],
+     "canvasAreaPct": 90,
+     "design": [
+      960,
+      540,
+      "landscape",
+      "TS=1"
+     ]
+    },
+    "wave": {
+     "shotPx": "2880x1800",
+     "bg": "#100a06",
+     "inkPct": 83.1,
+     "inkBoxCss": [
+      0,
+      45,
+      1440,
+      810
+     ],
+     "edgeInkPx": [
+      1198,
+      2495,
+      0,
+      0
+     ],
+     "smallestFont": 16.3,
+     "labels": 209,
+     "canvas": [
+      0,
+      45,
+      1440,
+      810
+     ],
+     "canvasOffCenter": [
+      0,
+      0
+     ],
+     "canvasAreaPct": 90,
+     "design": [
+      960,
+      540,
+      "landscape",
+      "TS=1"
+     ]
+    },
+    "over": {
+     "shotPx": "2880x1800",
+     "bg": "#170f0a",
+     "inkPct": 9.1,
+     "inkBoxCss": [
+      105,
+      77,
+      1240,
+      622
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 18,
+     "labels": 5
+    },
+    "board": {
+     "shotPx": "2880x1800",
+     "bg": "#170f0a",
+     "inkPct": 9.3,
+     "inkBoxCss": [
+      105,
+      77,
+      1240,
+      592
+     ],
+     "edgeInkPx": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "smallestFont": 18,
+     "labels": 5
+    }
+   },
+   "notes": [
+    "env()=t:0px r:0px b:0px l:0px",
+    "design=[960,540,\"landscape\",\"TS=1\"] canvas=[0,45,1440,810] areaPct=90 hudBottom=115",
+    "tierChip=GOLD BARISTA [0,0..0,0]",
+    "board rows=4 card={\"l\":380,\"r\":1060,\"t\":237,\"b\":663,\"ox\":0,\"oy\":0}"
+   ],
+   "status": "FAIL",
+   "fail": [
+    "CLIPPED menu: \"3\" box[1712.8,235.1..1724,252.3] vs canvas 1440x810 | \"2\" box[1713.3,267.1..1724.3,280] vs canvas 1440x810 | \"4\" box[1712.6,299.1..1724.7,316.3] vs canvas 1440x810 | \"5\" box[1712.7,331.4..1723.7,348.3] vs canvas 1440x810",
+    "CANVAS-UNDER-INSET menu: \"3\" box[1712.8,235.1..1724,252.3] vs safe [0,0..1440,810] | \"2\" box[1713.3,267.1..1724.3,280] vs safe [0,0..1440,810] | \"4\" box[1712.6,299.1..1724.7,316.3] vs safe [0,0..1440,810] | \"5\" box[1712.7,331.4..1723.7,348.3] vs safe [0,0..1440,810]"
+   ]
+  }
+ ]
+}

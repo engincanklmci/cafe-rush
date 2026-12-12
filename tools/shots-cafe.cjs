@@ -101,17 +101,19 @@ const VIEWPORTS = [
   await send('Runtime.enable');
 
   /* A touch device that hands back a 36px target is a defective build, and only the
-     number catches it: the pixels look fine at every zoom. */
+     number catches it: the pixels look fine at every zoom. Horizontal overflow is the
+     other silent defect — a phone that scrolls sideways lost a layout fight somewhere. */
   const assertTap = (where, tag, json) => {
     const g = JSON.parse(json || '{}');
     if (g.coarse && g.smallestTap < 44) errors.push(`TAP ${where} ${tag}: ${g.smallestTap}px < 44`);
     if (g.coarse && g.primaryH >= 0 && g.primaryH < 44) errors.push(`PRIMARY ${where} ${tag}: ${g.primaryH}px < 44`);
+    if (g.overflowX > 0) errors.push(`OVERFLOW-X ${where} ${tag}: ${g.overflowX}px`);
   };
 
   const GEOM = `(function(){
     var cv=document.getElementById('game').getBoundingClientRect();
     var hd=document.querySelector('.hud').getBoundingClientRect();
-    var btn=[].slice.call(document.querySelectorAll('.tbtn')).map(function(b){var r=b.getBoundingClientRect();return Math.round(Math.min(r.width,r.height));});
+    var btn=[].slice.call(document.querySelectorAll('.tbtn,.tab,.mchip')).map(function(b){var r=b.getBoundingClientRect();return Math.round(Math.min(r.width,r.height));});
     var card=document.getElementById('card').getBoundingClientRect();
     return JSON.stringify({
       coarse: matchMedia('(pointer:coarse)').matches,
@@ -448,7 +450,7 @@ const VIEWPORTS = [
         AC.createOscillator = function(){ n++; return co.apply(AC, arguments); };
         AC.createBufferSource = function(){ n++; return cb.apply(AC, arguments); };
         var out = {};
-        ['click','serve','coin','bad','leave','wave','buy','over'].forEach(function(k){
+        ['click','serve','coin','bad','leave','wave','buy','over','stamp'].forEach(function(k){
           var b = n; sfx[k](3); out[k] = n - b; });
         var b2 = n; tierSound(3); out.tier = n - b2;
         var b3 = n; steam(0.2, 0.05, 400, 4000); out.steam = n - b3;
@@ -456,7 +458,7 @@ const VIEWPORTS = [
         return JSON.stringify(out); })()`);
       console.log('cues', per);
       const pc = JSON.parse(per || '{}');
-      ['click','serve','coin','bad','leave','wave','buy','over','tier','steam'].forEach(k => {
+      ['click','serve','coin','bad','leave','wave','buy','over','stamp','tier','steam'].forEach(k => {
         if (!(pc[k] > 0)) errors.push('SILENT CUE ' + k + ' -> ' + per);
       });
 
@@ -495,6 +497,166 @@ const VIEWPORTS = [
       if (ta.tier !== 'YOĞUN SAAT') errors.push('LANG: tier chip not localised -> ' + ta.tier);
       await ev(`(function(){ S.combo = 0; S.tier = 0; S.tierHold = 0; setTierLabel();
         lang = 'en'; applyLang(); })()`);
+
+      /* ---------- design contract, measured by a bot ----------
+         Everything below steps update(1/60) by hand with the rAF loop stopped, so
+         "reachable in five minutes" is a measurement, not an aspiration. If a perfect
+         bot cannot hit the top rank, the rank is fiction. If a careless player cannot
+         recover, the difficulty is punishment, not curve. */
+      await ev(`(function(){ if (!window.__stepped) { window.requestAnimationFrame = function(){ return 0; }; window.__stepped = 1; } })()`);
+      await ev("localStorage.clear(); save = { scores: [], scoresM: [] }; store.write(save);");
+
+      const SERVE_BOT = `
+        var c = S.customers.filter(function(x){ return x.state === 'waiting'; })
+          .sort(function(a,b){ return a.patience/a.maxPatience - b.patience/b.maxPatience; })[0];
+        if (c) serve(c.order.id);
+        var tr = S.trays[0]; if (tr) tr.t = tr.dur;`;
+
+      const wrong = JSON.parse(await ev(`(function(){
+        startRun();
+        for (var i = 0; i < 40; i++) { update(1/60); serve('no-such-item'); }
+        return JSON.stringify({ mistakes:S.mistakes, lives:S.lives, strays:S.strays, combo:S.combo, mode:S.mode });
+      })()`) || '{}');
+      console.log('bot wrong-taps', JSON.stringify(wrong));
+      if (wrong.mistakes !== 40 || wrong.lives !== 3 || wrong.mode !== 'play') errors.push('WRONGTAP: ' + JSON.stringify(wrong));
+
+      const refund = JSON.parse(await ev(`(function(){
+        startRun(); S.lives = 1; S.strays = 2; setLives();
+        var clearedAt = -1;
+        for (var i = 0; i < 60 * 180 && S.combo < 28; i++) {
+          S.customers.forEach(function(x){ if (x.state === 'waiting') x.patience = x.maxPatience; });
+          update(1/60);
+          if (S.mode === 'shop') { overlayOff(); S.mode = 'play'; }
+          if (clearedAt < 0 && S.strays === 0) clearedAt = S.combo;
+          ${SERVE_BOT}
+        }
+        return JSON.stringify({ combo:S.combo, lives:S.lives, refunds:S.refunds, clearedAt:clearedAt, mode:S.mode });
+      })()`) || '{}');
+      console.log('bot refund', JSON.stringify(refund));
+      if (!(refund.lives === 3 && refund.refunds === 2)) errors.push('REFUND: ' + JSON.stringify(refund));
+      if (!(refund.clearedAt >= 4 && refund.clearedAt <= 10)) errors.push('TABCLEAR: ' + JSON.stringify(refund));
+
+      const perfect = JSON.parse(await ev(`(function(){
+        startRun();
+        var t = 0, marks = [0], last = 1;
+        for (var i = 0; i < 60 * 300; i++) {
+          update(1/60); t += 1/60;
+          if (S.mode === 'shop') { overlayOff(); S.mode = 'play'; }
+          if (S.mode !== 'play') break;
+          if (S.wave !== last) { marks.push(Math.round(t)); last = S.wave; }
+          ${SERVE_BOT}
+        }
+        return JSON.stringify({ score:S.score, best:S.bestCombo, wave:S.wave, lives:S.lives, marks:marks.slice(0,7), t:Math.round(t), mode:S.mode });
+      })()`) || '{}');
+      console.log('bot perfect(300s)', JSON.stringify(perfect));
+      const rankAts = JSON.parse(await ev('JSON.stringify(RANKS.map(function(r){ return r.at; }))') || '[]');
+      const tierAts = JSON.parse(await ev('JSON.stringify(RUSH_TIERS.map(function(r){ return r.at; }))') || '[]');
+      if (perfect.mode !== 'play') errors.push('BOT: perfect run ended early ' + JSON.stringify(perfect));
+      if (!(perfect.score >= Math.max.apply(null, rankAts))) errors.push('RANK-REACH: top rank ' + Math.max.apply(null, rankAts) + ' > 300s bot ' + perfect.score);
+      if (!(perfect.best >= Math.max.apply(null, tierAts))) errors.push('TIER-REACH: top tier ' + Math.max.apply(null, tierAts) + ' > bot streak ' + perfect.best);
+
+      const idle = JSON.parse(await ev(`(function(){
+        startRun();
+        var t = 0, firstStamp = -1, l0 = S.lives;
+        for (var i = 0; i < 60 * 120; i++) {
+          update(1/60); t += 1/60;
+          if (S.mode !== 'play') break;
+          if (firstStamp < 0 && S.lives < l0) firstStamp = Math.round(t);
+        }
+        return JSON.stringify({ mode:S.mode, lives:S.lives, missed:S.missed, firstStamp:firstStamp, t:Math.round(t) });
+      })()`) || '{}');
+      console.log('bot idle-death', JSON.stringify(idle));
+      if (!(idle.mode === 'over' && idle.missed >= 9)) errors.push('IDLE-DEATH: ' + JSON.stringify(idle));
+      if (!(idle.firstStamp >= 15)) errors.push('WARMUP: first stamp peeled at ' + idle.firstStamp + 's < 15s');
+
+      const recover = JSON.parse(await ev(`(function(){
+        startRun();
+        var t = 0;
+        while (S.mode === 'play' && S.missed < 6) { update(1/60); t += 1/60; }
+        var livesAtMiss = S.lives, survived = S.mode === 'play';
+        while (S.mode === 'play' && S.bestCombo < 28) {
+          S.customers.forEach(function(x){ if (x.state === 'waiting') x.patience = x.maxPatience; });
+          update(1/60); t += 1/60;
+          if (S.mode === 'shop') { overlayOff(); S.mode = 'play'; }
+          ${SERVE_BOT}
+        }
+        var healed = S.lives, refunds = S.refunds;
+        while (S.mode === 'play') update(1/60);
+        var sv = JSON.parse(localStorage.getItem('cafe-rush-v1') || '{}');
+        return JSON.stringify({ survived:survived, livesAtMiss:livesAtMiss, healed:healed, refunds:refunds,
+          mode:S.mode, score:S.score, stored:(sv.scores || []).length, bestStreak:sv.bestStreak || 0, runs:sv.runs || 0 });
+      })()`) || '{}');
+      console.log('bot early-miss recovery', JSON.stringify(recover));
+      if (!(recover.survived && recover.livesAtMiss === 1)) errors.push('EARLY-MISS: ' + JSON.stringify(recover));
+      if (!(recover.healed === 3 && recover.refunds === 2)) errors.push('RECOVERY: ' + JSON.stringify(recover));
+      if (!(recover.mode === 'over' && recover.stored >= 1 && recover.bestStreak >= 28 && recover.runs >= 1)) errors.push('SAVE: ' + JSON.stringify(recover));
+
+      const mara = JSON.parse(await ev(`(function(){
+        var sv0 = JSON.parse(localStorage.getItem('cafe-rush-v1') || '{}');
+        var b = { s: (sv0.scores || []).length, m: (sv0.scoresM || []).length };
+        startRun(true);
+        var shop = false;
+        while (S.mode === 'play' && S.wave < 3) {
+          S.customers.forEach(function(x){ if (x.state === 'waiting') x.patience = x.maxPatience; });
+          update(1/60);
+          if (S.mode === 'shop') { shop = true; break; }
+          ${SERVE_BOT}
+        }
+        var wave = S.wave, modeMid = S.mode;
+        while (S.mode === 'play') update(1/60);
+        var sv = JSON.parse(localStorage.getItem('cafe-rush-v1') || '{}');
+        return JSON.stringify({ shop:shop, wave:wave, modeMid:modeMid, mode:S.mode,
+          sAdd:(sv.scores || []).length - b.s, mAdd:(sv.scoresM || []).length - b.m, best:sv.best || 0 });
+      })()`) || '{}');
+      console.log('bot marathon', JSON.stringify(mara));
+      if (mara.shop) errors.push('MARATHON-SHOP: ' + JSON.stringify(mara));
+      if (!(mara.mode === 'over' && mara.sAdd === 0 && mara.mAdd === 1)) errors.push('MARATHON-SAVE: ' + JSON.stringify(mara));
+
+      const tabs = JSON.parse(await ev(`(function(){
+        var out = {};
+        S.btab = 'runs'; S.bmode = 'classic'; showScores();
+        out.tabsN = document.querySelectorAll('.tab').length;
+        document.querySelector('[data-tab="records"]').click();
+        out.tiles = document.querySelectorAll('.rec').length;
+        document.querySelector('[data-tab="ranks"]').click();
+        out.ladder = document.querySelectorAll('.ladder tr').length - 1;
+        out.got = document.querySelectorAll('.ladder tr.got').length;
+        document.querySelector('[data-tab="runs"]').click();
+        document.querySelector('[data-mode="marathon"]').click();
+        out.mRows = document.querySelectorAll('.board tbody tr, .board tr:not(:first-child)').length;
+        out.ovf = document.getElementById('overlay').scrollHeight - document.getElementById('overlay').clientHeight;
+        out.ox = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+        S.btab = 'runs'; S.bmode = 'classic';
+        return JSON.stringify(out);
+      })()`) || '{}');
+      console.log('board tabs', JSON.stringify(tabs));
+      if (!(tabs.tabsN === 3 && tabs.tiles === 6 && tabs.ladder === 6 && tabs.got >= 1)) errors.push('TABS: ' + JSON.stringify(tabs));
+      if (!(tabs.mRows >= 1 && tabs.ovf <= 4 && tabs.ox <= 0)) errors.push('TABS-BOX: ' + JSON.stringify(tabs));
+
+      const fresh = JSON.parse(await ev(`(function(){
+        localStorage.clear();
+        location.reload();
+        return '{}';
+      })()`) || '{}');
+      await sleep(1400);
+      const empty = JSON.parse(await ev(`(function(){
+        var out = {};
+        showMenu();
+        out.scoresBtn = !!document.querySelector('[data-act="scores"]');
+        showScores();
+        var card = document.getElementById('card');
+        out.noRuns = card.textContent.indexOf('No runs yet.') >= 0;
+        document.querySelector('[data-tab="records"]').click();
+        out.recFirst = (document.querySelector('.rec b') || {}).textContent;
+        document.querySelector('[data-tab="ranks"]').click();
+        out.got = document.querySelectorAll('.ladder tr.got').length;
+        out.stored = (JSON.parse(localStorage.getItem('cafe-rush-v1') || '{}').scores || []).length;
+        S.btab = 'runs'; showMenu();
+        return JSON.stringify(out);
+      })()`) || '{}');
+      console.log('fresh install', JSON.stringify(empty));
+      if (!(empty.stored === 0 && empty.noRuns && empty.got === 0 && empty.recFirst === '0')) errors.push('FRESH: ' + JSON.stringify(empty));
+      if (empty.scoresBtn) errors.push('FRESH-MENU: high scores button shown with zero runs');
     }
   }
 
