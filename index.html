@@ -80,6 +80,12 @@
   .btn:active{transform:translateY(4px) scaleY(.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 0 #a97a26,0 6px 14px rgba(0,0,0,.4)}
   .btn.ghost{background:rgba(246,233,215,.05);color:var(--cream);border:1px solid rgba(246,233,215,.28);box-shadow:none}
   .btn.ghost:hover{background:rgba(246,233,215,.1);border-color:rgba(232,176,75,.5);color:var(--amber)}
+  /* The support link has to be an <a> so the browser opens itch.io itself — no JS hop, no
+     network call from the game. As a flex child it centres like its sibling buttons do by
+     default, and only the underline is dropped; the focus ring stays for keyboard players. */
+  a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;
+        text-decoration:none;min-height:44px}
+  a.btn:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
   .row{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:1em}
   .grid{display:grid;gap:.7em;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin:1.1em 0}
   .opt{cursor:pointer;text-align:left;background:linear-gradient(180deg,rgba(246,233,215,.08),rgba(246,233,215,.04));border:1px solid rgba(246,233,215,.16);border-radius:14px;padding:clamp(8px,3.2cqh,16px);transition:transform .16s var(--ease),border-color .16s var(--ease),background .16s var(--ease),box-shadow .16s var(--ease)}
@@ -405,9 +411,12 @@ const L = {
     stampLost:'stamp peeled', tabCleared:'tab wiped clean', stampBack:'a stamp back',
     lblWalked:'walked out', lblWrong:'wrong taps',
     motionFull:'Motion: full', motionReduced:'Motion: reduced', how:'How to play',
-    madeBy:'one person, one coffee · source on GitHub',
+    madeBy:'source on GitHub',
     studio:'UPSTATE INTERACTIVE',
     credits:'design, code & art by one person · AI tooling helped with boilerplate and test passes',
+    supBtn:'Support', supTitle:'Support the studio',
+    supBody:'Upstate Interactive is one person making small games that run offline and ask for nothing. If CAFE RUSH gave you a good minute, a tip on the itch.io page pays for the next one — name your own price, including nothing.',
+    supLink:'Open the itch.io page', supNote:'Opens in your browser · the game itself never connects',
     hint:'tap a drink to serve the matching customer · 1-5 keys work too',
     kScore:'Score', kTips:'Tips', kShift:'Shift',
     lblTime:'time', lblDate:'date', lblRank:'rank', lblNext:'{n} more to {r}', lblMaxed:'top rank on this device',
@@ -436,9 +445,12 @@ const L = {
     stampLost:'damga söküldü', tabCleared:'hesap silindi', stampBack:'damaga geri',
     lblWalked:'kaçan müşteri', lblWrong:'yanlış dokunuş',
     motionFull:'Hareket: tam', motionReduced:'Hareket: az', how:'Nasıl oynanır',
-    madeBy:'tek kişi, bir kahve · kaynak GitHub\'da',
+    madeBy:'kaynak GitHub\'da',
     studio:'UPSTATE INTERACTIVE',
     credits:'tasarım, kod ve görseller tek kişiden · yapay zekâ araçları tekrarlı kod ve test turunda yardım etti',
+    supBtn:'Destekle', supTitle:'Stüdyoyu destekle',
+    supBody:'Upstate Interactive, çevrimdışı çalışan ve hiçbir şey istemeyen küçük oyunlar yapan tek bir kişi. CAFE RUSH sana iyi bir dakika yaşattıysa, itch.io sayfasındaki bahşiş bir sonrakini getirir — fiyatı sen söylersin, sıfır da olur.',
+    supLink:'itch.io sayfasını aç', supNote:'Tarayıcında açılır · oyunun kendisi hiçbir yere bağlanmaz',
     hint:'doğru müşteriyi servis etmek için bir içeceğe dokun · 1-5 tuşları da çalışır',
     kScore:'Puan', kTips:'Bahşiş', kShift:'Vardiya',
     lblTime:'süre', lblDate:'tarih', lblRank:'rütbe', lblNext:'{r} için {n} puan',
@@ -487,6 +499,7 @@ function applyLang(){
   else if (S.mode === 'over') showOver();
   else if (S.mode === 'scores') showScores();
   else if (S.mode === 'help') showHelp();
+  else if (S.mode === 'support') showSupport();
   else if (S.mode === 'pause') togglePauseText();
 }
 
@@ -1674,6 +1687,7 @@ function showMenu(){
     <button class="btn ghost" data-act="start-m">${t('startM')}</button>
     ${(best || mRuns) ? `<button class="btn ghost" data-act="scores">${t('highScores')}</button>` : ''}
     <button class="btn ghost" data-act="help">${t('how')}</button>
+    <button class="btn ghost" data-act="support">${t('supBtn')}</button>
     <button class="btn ghost" data-act="reduced">${S.reduced ? t('motionReduced') : t('motionFull')}</button></div>
     <p class="sub menutag">${t('marathonTag')}</p>
     <p class="sub studio">${t('studio')}</p>
@@ -1777,6 +1791,18 @@ function showHelp(){
     <div class="row"><button class="btn" data-act="back-from-help">${t('back')}</button></div>`);
   ui.helpFrom = from;
 }
+/* The support card is painted, not written once: applyLang() re-runs this while the card is
+   the one on screen, so flipping the language mid-read cannot leave English copy sitting under
+   a Turkish UI. The only outbound thing here is an <a> — no src, no srcset, no fetch. The game
+   never touches the network; the player's browser does, and only when they choose to. */
+function showSupport(){
+  S.mode = 'support'; music(false);
+  overlayOn(`<h2 id="supTitle">${t('supTitle')}</h2><p id="supBody">${t('supBody')}</p>
+    <div class="row"><a class="btn" id="supLink" href="https://engincanklmci.itch.io/cafe-rush"
+      target="_blank" rel="noopener noreferrer">${t('supLink')}</a>
+    <button class="btn ghost" id="supBack" data-act="menu">${t('back')}</button></div>
+    <p class="sub" id="supNote">${t('supNote')}</p>`);
+}
 
 /* ---------- input ---------- */
 ui.card.addEventListener('click', e => {
@@ -1806,6 +1832,7 @@ ui.card.addEventListener('click', e => {
   else if (a === 'menu') showMenu();
   else if (a === 'scores') showScores();
   else if (a === 'help') showHelp();
+  else if (a === 'support') showSupport();
   else if (a === 'back-from-help') backFromHelp();
   else if (a === 'reduced') { S.reduced = !S.reduced; save.reduced = S.reduced; store.write(save); applyMotion(); showMenu(); }
 });
@@ -1848,6 +1875,7 @@ addEventListener('keydown', e => {
     if (S.mode === 'play' || S.mode === 'pause') togglePause();
     else if (S.mode === 'help') backFromHelp();
     else if (S.mode === 'scores') showMenu();
+    else if (S.mode === 'support') showMenu();
     return;
   }
   if (k === '?' && (S.mode === 'menu' || S.mode === 'play' || S.mode === 'pause')) { showHelp(); return; }

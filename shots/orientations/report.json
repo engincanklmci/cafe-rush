@@ -9,12 +9,12 @@
     "menu": {
      "shotPx": "780x1688",
      "bg": "#140d08",
-     "inkPct": 18.9,
+     "inkPct": 18.2,
      "inkBoxCss": [
       20,
-      74,
+      77,
       349,
-      723
+      720
      ],
      "edgeInkPx": [
       0,
@@ -28,7 +28,7 @@
     "play": {
      "shotPx": "780x1688",
      "bg": "#170f0a",
-     "inkPct": 60.9,
+     "inkPct": 60.8,
      "inkBoxCss": [
       0,
       55,
@@ -42,7 +42,7 @@
       0
      ],
      "smallestFont": 9.8,
-     "labels": 163,
+     "labels": 274,
      "canvas": [
       0,
       249,
@@ -64,32 +64,32 @@
     "wave": {
      "shotPx": "780x1688",
      "bg": "#170f0a",
-     "inkPct": 62.1,
+     "inkPct": 60.1,
      "inkBoxCss": [
       0,
-      59,
+      55,
       390,
-      738
+      746
      ],
      "edgeInkPx": [
-      692,
-      1809,
+      645,
+      1692,
       0,
       0
      ],
      "smallestFont": 9.8,
-     "labels": 141,
+     "labels": 206,
      "canvas": [
       0,
-      211,
+      249,
       390,
-      555
+      521
      ],
      "canvasOffCenter": [
       0,
-      67
+      87
      ],
-     "canvasAreaPct": 66,
+     "canvasAreaPct": 62,
      "design": [
       900,
       1280,
@@ -114,7 +114,7 @@
       0
      ],
      "smallestFont": 10.4,
-     "labels": 4
+     "labels": 5
     },
     "board": {
      "shotPx": "780x1688",
@@ -133,7 +133,7 @@
       0
      ],
      "smallestFont": 10.4,
-     "labels": 4
+     "labels": 5
     }
    },
    "notes": [
@@ -148,10 +148,10 @@
     "CLIPPED menu: \"TODAY\" box[1004.2,490.6..1119.8,512.6] vs canvas 390x555 | \"Espresso\" box[1005,535.4..1098,557.2] vs canvas 390x555 | \"3\" box[1592.8,539.1..1604,556.3] vs canvas 390x555 | \"Tea\" box[1004.2,567.4..1042.2,584.3] vs canvas 390x555 | \"2\" box[1593.3,571.1..1604.3,584] vs canvas 390x555",
     "CANVAS-UNDER-INSET menu: \"TODAY\" box[1004.2,490.6..1119.8,512.6] vs safe [0,47..390,521] | \"Espresso\" box[1005,535.4..1098,557.2] vs safe [0,47..390,521] | \"3\" box[1592.8,539.1..1604,556.3] vs safe [0,47..390,521] | \"Tea\" box[1004.2,567.4..1042.2,584.3] vs safe [0,47..390,521] | \"2\" box[1593.3,571.1..1604.3,584] vs safe [0,47..390,521]",
     "DOM-UNDER-INSET play: #hint \"tap a drink to ser\" [0,780..390,844] vs safe [0,47..390,810]",
-    "CLIPPED play: \"3\" box[227.2,515.6..232.7,522.8] vs canvas 390x521 | \"4\" box[297.3,515.6..303.2,522.8] vs canvas 390x521 | \"3\" box[192.1,515.6..197.6,522.8] vs canvas 390x521 | \"4\" box[262.2,515.7..268.1,522.8] vs canvas 390x521 | \"5\" box[332.7,515.9..337.9,522.9] vs canvas 390x521",
+    "CLIPPED play: \"3\" box[227.2,515.6..232.7,522.8] vs canvas 390x521 | \"4\" box[297.3,515.6..303.2,522.8] vs canvas 390x521 | \"3\" box[192.1,515.6..197.6,522.8] vs canvas 390x521 | \"4\" box[262.2,515.6..268.1,522.8] vs canvas 390x521 | \"5\" box[332.7,515.6..338,522.7] vs canvas 390x521",
     "CANVAS-UNDER-INSET play: \"CAFE RUSH\" box[111.1,32..278.9,51.7] vs safe [0,47..390,487] | \"Espresso\" box[64.9,495.5..114.5,505.4] vs safe [0,47..390,487] | \"1\" box[87.8,515.6..91.9,521] vs safe [0,47..390,487] | \"Tea\" box[149.9,495.5..169.8,503.2] vs safe [0,47..390,487] | \"2\" box[157.3,515.6..162.6,521] vs safe [0,47..390,487]",
-    "DOM-UNDER-INSET wave: #hint \"tap a drink to ser\" [0,776..390,840] vs safe [0,47..390,810]",
-    "CANVAS-UNDER-INSET wave: \"CAFE RUSH\" box[111.1,32..278.9,51.7] vs safe [0,47..390,521] | \"3\" box[192.1,515.6..197.6,522.8] vs safe [0,47..390,521] | \"4\" box[262.2,515.5..268.1,522.7] vs safe [0,47..390,521] | \"5\" box[332.7,515.7..338,522.8] vs safe [0,47..390,521] | \"5\" box[332.7,515.8..338,522.8] vs safe [0,47..390,521]",
+    "DOM-UNDER-INSET wave: #hint \"tap a drink to ser\" [0,780..390,844] vs safe [0,47..390,810]",
+    "CANVAS-UNDER-INSET wave: \"CAFE RUSH\" box[111.1,32..278.9,51.7] vs safe [0,47..390,521] | \"3\" box[192.1,515.4..197.6,522.7] vs safe [0,47..390,521] | \"4\" box[262.2,515.6..268.1,522.8] vs safe [0,47..390,521] | \"5\" box[332.7,515.8..338,522.8] vs safe [0,47..390,521] | \"5\" box[332.7,515.9..337.9,522.8] vs safe [0,47..390,521]",
     "DOM-UNDER-INSET over: #hint \"tap a drink to ser\" [0,776..390,840] vs safe [0,47..390,810]",
     "CANVAS-UNDER-INSET over: \"CAFE RUSH\" box[111.1,32..278.9,51.7] vs safe [0,47..390,521]",
     "DOM-UNDER-INSET board: #hint \"tap a drink to ser\" [0,776..390,840] vs safe [0,47..390,810]",
@@ -166,7 +166,7 @@
     "menu": {
      "shotPx": "1688x780",
      "bg": "#170f0a",
-     "inkPct": 13.8,
+     "inkPct": 15.1,
      "inkBoxCss": [
       203,
       26,
@@ -199,7 +199,7 @@
       0
      ],
      "smallestFont": 10,
-     "labels": 155,
+     "labels": 118,
      "canvas": [
       75,
       0,
@@ -221,7 +221,7 @@
     "wave": {
      "shotPx": "1688x780",
      "bg": "#160e09",
-     "inkPct": 67.3,
+     "inkPct": 67.7,
      "inkBoxCss": [
       75,
       0,
@@ -235,7 +235,7 @@
       0
      ],
      "smallestFont": 10,
-     "labels": 122,
+     "labels": 133,
      "canvas": [
       75,
       0,
@@ -257,11 +257,11 @@
     "over": {
      "shotPx": "1688x780",
      "bg": "#170f0a",
-     "inkPct": 11.6,
+     "inkPct": 12,
      "inkBoxCss": [
-      125,
+      124,
       29,
-      596,
+      597,
       307
      ],
      "edgeInkPx": [
@@ -271,16 +271,16 @@
       0
      ],
      "smallestFont": 10.1,
-     "labels": 4
+     "labels": 5
     },
     "board": {
      "shotPx": "1688x780",
      "bg": "#170f0a",
-     "inkPct": 14.1,
+     "inkPct": 14.6,
      "inkBoxCss": [
-      125,
+      124,
       26,
-      596,
+      597,
       314
      ],
      "edgeInkPx": [
@@ -290,13 +290,13 @@
       0
      ],
      "smallestFont": 10.1,
-     "labels": 4
+     "labels": 5
     }
    },
    "notes": [
     "env()=t:0px r:47px b:21px l:47px",
     "design=[960,540,\"landscape\",\"TS=1.17\"] canvas=[75,0,693,390] areaPct=82 hudBottom=109",
-    "tierChip=GOLD BARISTA [0,0..0,0]",
+    "tierChip=GOLD BARISTA [129,39..262,60]",
     "board rows=4 card={\"l\":165,\"r\":679,\"t\":21,\"b\":334,\"ox\":0,\"oy\":0}"
    ],
    "status": "FAIL",
@@ -313,7 +313,7 @@
     "menu": {
      "shotPx": "720x1280",
      "bg": "#150e09",
-     "inkPct": 20.8,
+     "inkPct": 22.8,
      "inkBoxCss": [
       23,
       74,
@@ -332,7 +332,7 @@
     "play": {
      "shotPx": "720x1280",
      "bg": "#170f0a",
-     "inkPct": 38.7,
+     "inkPct": 38.5,
      "inkBoxCss": [
       23,
       32,
@@ -346,7 +346,7 @@
       0
      ],
      "smallestFont": 9.7,
-     "labels": 161,
+     "labels": 116,
      "canvas": [
       51,
       226,
@@ -368,7 +368,7 @@
     "wave": {
      "shotPx": "720x1280",
      "bg": "#170f0a",
-     "inkPct": 39.8,
+     "inkPct": 38,
      "inkBoxCss": [
       23,
       32,
@@ -382,18 +382,18 @@
       0
      ],
      "smallestFont": 9.7,
-     "labels": 148,
+     "labels": 116,
      "canvas": [
       51,
-      184,
+      226,
       259,
-      368
+      326
      ],
      "canvasOffCenter": [
       0,
-      48
+      69
      ],
-     "canvasAreaPct": 41,
+     "canvasAreaPct": 37,
      "design": [
       900,
       1280,
@@ -418,12 +418,12 @@
       0
      ],
      "smallestFont": 10.6,
-     "labels": 14
+     "labels": 5
     },
     "board": {
      "shotPx": "720x1280",
      "bg": "#150e09",
-     "inkPct": 16.3,
+     "inkPct": 16.4,
      "inkBoxCss": [
       23,
       49,
@@ -437,7 +437,7 @@
       0
      ],
      "smallestFont": 10.6,
-     "labels": 15
+     "labels": 5
     }
    },
    "notes": [
@@ -452,10 +452,11 @@
     "CLIPPED menu: \"TODAY\" box[1004.2,490.6..1119.8,512.6] vs canvas 259x368 | \"Espresso\" box[1005,535.4..1098,557.2] vs canvas 259x368 | \"3\" box[1592.8,539.1..1604,556.3] vs canvas 259x368 | \"Tea\" box[1004.2,567.4..1042.2,584.3] vs canvas 259x368 | \"2\" box[1593.3,571.1..1604.3,584] vs canvas 259x368",
     "CANVAS-UNDER-INSET menu: \"TODAY\" box[1004.2,490.6..1119.8,512.6] vs safe [0,24..259,320] | \"Espresso\" box[1005,535.4..1098,557.2] vs safe [0,24..259,320] | \"3\" box[1592.8,539.1..1604,556.3] vs safe [0,24..259,320] | \"Tea\" box[1004.2,567.4..1042.2,584.3] vs safe [0,24..259,320] | \"2\" box[1593.3,571.1..1604.3,584] vs safe [0,24..259,320]",
     "DOM-UNDER-INSET play: #hint \"tap a drink to ser\" [0,562..360,640] vs safe [0,24..360,592]",
-    "CLIPPED play: \"Espresso\" box[34.5,326..84.6,335.9] vs canvas 259x326 | \"1\" box[57.7,340.2..61.7,345.5] vs canvas 259x326 | \"Tea\" box[96.1,326..116.2,333.7] vs canvas 259x326 | \"2\" box[103.7,340.2..108.8,345.5] vs canvas 259x326 | \"Croissant\" box[126.2,325.3..179.7,333.8] vs canvas 259x326",
-    "CANVAS-UNDER-INSET play: \"CAFE RUSH\" box[45.1,14.7..214,34.4] vs safe [0,24..259,278] | \"Espresso\" box[34.5,326..84.6,335.9] vs safe [0,24..259,278] | \"1\" box[57.7,340.2..61.7,345.5] vs safe [0,24..259,278] | \"Tea\" box[96.1,326..116.2,333.7] vs safe [0,24..259,278] | \"2\" box[103.7,340.2..108.8,345.5] vs safe [0,24..259,278]",
+    "CLIPPED play: \"Espresso\" box[11.2,326..61.3,335.9] vs canvas 259x326 | \"1\" box[34.4,340.2..38.4,345.5] vs canvas 259x326 | \"Tea\" box[72.8,326..92.9,333.7] vs canvas 259x326 | \"2\" box[80.3,340.2..85.5,345.5] vs canvas 259x326 | \"Croissant\" box[103.2,325.6..156.1,334] vs canvas 259x326",
+    "CANVAS-UNDER-INSET play: \"CAFE RUSH\" box[45.1,14.7..214,34.4] vs safe [0,24..259,278] | \"Espresso\" box[11.2,326..61.3,335.9] vs safe [0,24..259,278] | \"1\" box[34.4,340.2..38.4,345.5] vs safe [0,24..259,278] | \"Tea\" box[72.8,326..92.9,333.7] vs safe [0,24..259,278] | \"2\" box[80.3,340.2..85.5,345.5] vs safe [0,24..259,278]",
     "DOM-UNDER-INSET wave: #hint \"tap a drink to ser\" [0,562..360,640] vs safe [0,24..360,592]",
-    "CANVAS-UNDER-INSET wave: \"CAFE RUSH\" box[45.1,14.7..214,34.4] vs safe [0,24..259,320] | \"Espresso\" box[11.2,326..61.3,335.9] vs safe [0,24..259,320] | \"1\" box[34.4,340.2..38.4,345.5] vs safe [0,24..259,320] | \"Tea\" box[72.7,325.7..93,333.5] vs safe [0,24..259,320] | \"2\" box[80.3,340..85.6,345.4] vs safe [0,24..259,320]",
+    "CLIPPED wave: \"Espresso\" box[11.2,326..61.3,335.9] vs canvas 259x326 | \"1\" box[34.4,340.2..38.4,345.5] vs canvas 259x326 | \"Tea\" box[72.8,326..92.9,333.7] vs canvas 259x326 | \"2\" box[80.3,340.2..85.5,345.5] vs canvas 259x326 | \"Croissant\" box[102.6,325..156.7,333.6] vs canvas 259x326",
+    "CANVAS-UNDER-INSET wave: \"CAFE RUSH\" box[45.1,14.7..214,34.4] vs safe [0,24..259,278] | \"Espresso\" box[11.2,326..61.3,335.9] vs safe [0,24..259,278] | \"1\" box[34.4,340.2..38.4,345.5] vs safe [0,24..259,278] | \"Tea\" box[72.8,326..92.9,333.7] vs safe [0,24..259,278] | \"2\" box[80.3,340.2..85.5,345.5] vs safe [0,24..259,278]",
     "DOM-UNDER-INSET over: #hint \"tap a drink to ser\" [0,562..360,640] vs safe [0,24..360,592]",
     "CANVAS-UNDER-INSET over: \"CAFE RUSH\" box[45.1,14.7..214,34.4] vs safe [0,24..259,320]",
     "DOM-UNDER-INSET board: #hint \"tap a drink to ser\" [0,562..360,640] vs safe [0,24..360,592]",
@@ -470,7 +471,7 @@
     "menu": {
      "shotPx": "1280x720",
      "bg": "#170f0a",
-     "inkPct": 18.8,
+     "inkPct": 20.6,
      "inkBoxCss": [
       101,
       0,
@@ -488,8 +489,8 @@
     },
     "play": {
      "shotPx": "1280x720",
-     "bg": "#7fb069",
-     "inkPct": 99.4,
+     "bg": "#1f150f",
+     "inkPct": 67.6,
      "inkBoxCss": [
       0,
       0,
@@ -497,13 +498,13 @@
       360
      ],
      "edgeInkPx": [
-      1440,
-      1440,
-      2560,
-      2560
+      260,
+      427,
+      1839,
+      52
      ],
      "smallestFont": 9.9,
-     "labels": 150,
+     "labels": 112,
      "canvas": [
       0,
       0,
@@ -524,8 +525,8 @@
     },
     "wave": {
      "shotPx": "1280x720",
-     "bg": "#22160e",
-     "inkPct": 63.5,
+     "bg": "#1d120c",
+     "inkPct": 71.6,
      "inkBoxCss": [
       0,
       0,
@@ -533,13 +534,13 @@
       360
      ],
      "edgeInkPx": [
-      263,
-      411,
-      1711,
-      68
+      271,
+      465,
+      2141,
+      1
      ],
      "smallestFont": 9.9,
-     "labels": 148,
+     "labels": 119,
      "canvas": [
       0,
       0,
@@ -560,12 +561,12 @@
     },
     "over": {
      "shotPx": "1280x720",
-     "bg": "#150e09",
-     "inkPct": 15.9,
+     "bg": "#18100b",
+     "inkPct": 13.9,
      "inkBoxCss": [
-      46,
+      45,
       21,
-      551,
+      550,
       291
      ],
      "edgeInkPx": [
@@ -575,16 +576,16 @@
       0
      ],
      "smallestFont": 10,
-     "labels": 21
+     "labels": 4
     },
     "board": {
      "shotPx": "1280x720",
      "bg": "#150e09",
      "inkPct": 21.1,
      "inkBoxCss": [
-      46,
+      44,
       0,
-      594,
+      596,
       356
      ],
      "edgeInkPx": [
@@ -594,7 +595,7 @@
       0
      ],
      "smallestFont": 10,
-     "labels": 23
+     "labels": 4
     }
    },
    "notes": [
@@ -617,7 +618,7 @@
     "menu": {
      "shotPx": "1536x2048",
      "bg": "#150e09",
-     "inkPct": 9.5,
+     "inkPct": 10.2,
      "inkBoxCss": [
       106,
       132,
@@ -650,7 +651,7 @@
       0
      ],
      "smallestFont": 9.8,
-     "labels": 172,
+     "labels": 130,
      "canvas": [
       149,
       217,
@@ -672,7 +673,7 @@
     "wave": {
      "shotPx": "1536x2048",
      "bg": "#170f0a",
-     "inkPct": 37.6,
+     "inkPct": 38.4,
      "inkBoxCss": [
       118,
       114,
@@ -686,7 +687,7 @@
       0
      ],
      "smallestFont": 9.8,
-     "labels": 153,
+     "labels": 119,
      "canvas": [
       149,
       217,
@@ -747,7 +748,7 @@
    "notes": [
     "env()=t:0px r:0px b:0px l:0px",
     "design=[900,1280,\"portrait\",\"TS=1.62\"] canvas=[149,217,470,668] areaPct=40 hudBottom=217",
-    "tierChip=GOLD BARISTA [0,0..0,0]",
+    "tierChip=GOLD BARISTA [449,118..619,152]",
     "board rows=4 card={\"l\":104,\"r\":664,\"t\":301,\"b\":723,\"ox\":0,\"oy\":0}"
    ],
    "status": "FAIL",
@@ -764,7 +765,7 @@
     "menu": {
      "shotPx": "2048x1536",
      "bg": "#170f0a",
-     "inkPct": 10.3,
+     "inkPct": 11.4,
      "inkBoxCss": [
       178,
       124,
@@ -783,7 +784,7 @@
     "play": {
      "shotPx": "2048x1536",
      "bg": "#110a07",
-     "inkPct": 68.3,
+     "inkPct": 68.4,
      "inkBoxCss": [
       0,
       96,
@@ -797,7 +798,7 @@
       0
      ],
      "smallestFont": 11.6,
-     "labels": 225,
+     "labels": 149,
      "canvas": [
       0,
       96,
@@ -833,7 +834,7 @@
       0
      ],
      "smallestFont": 11.6,
-     "labels": 179,
+     "labels": 163,
      "canvas": [
       0,
       96,
@@ -855,11 +856,11 @@
     "over": {
      "shotPx": "2048x1536",
      "bg": "#170f0a",
-     "inkPct": 9.9,
+     "inkPct": 9.8,
      "inkBoxCss": [
-      74,
+      72,
       123,
-      880,
+      882,
       488
      ],
      "edgeInkPx": [
@@ -869,16 +870,16 @@
       0
      ],
      "smallestFont": 12.8,
-     "labels": 5
+     "labels": 4
     },
     "board": {
      "shotPx": "2048x1536",
      "bg": "#170f0a",
-     "inkPct": 11.3,
+     "inkPct": 11.2,
      "inkBoxCss": [
-      74,
+      72,
       123,
-      880,
+      881,
       482
      ],
      "edgeInkPx": [
@@ -888,13 +889,13 @@
       0
      ],
      "smallestFont": 12.8,
-     "labels": 5
+     "labels": 4
     }
    },
    "notes": [
     "env()=t:0px r:0px b:0px l:0px",
     "design=[960,540,\"landscape\",\"TS=1\"] canvas=[0,96,1024,576] areaPct=75 hudBottom=161",
-    "tierChip=GOLD BARISTA [0,0..0,0]",
+    "tierChip=GOLD BARISTA [309,110..478,143]",
     "board rows=4 card={\"l\":172,\"r\":852,\"t\":168,\"b\":600,\"ox\":0,\"oy\":0}"
    ],
    "status": "FAIL",
@@ -911,11 +912,11 @@
     "menu": {
      "shotPx": "2880x1800",
      "bg": "#170f0a",
-     "inkPct": 8.3,
+     "inkPct": 9,
      "inkBoxCss": [
-      251,
+      253,
       77,
-      807,
+      805,
       652
      ],
      "edgeInkPx": [
@@ -944,7 +945,7 @@
       0
      ],
      "smallestFont": 16.3,
-     "labels": 247,
+     "labels": 185,
      "canvas": [
       0,
       45,
@@ -966,7 +967,7 @@
     "wave": {
      "shotPx": "2880x1800",
      "bg": "#100a06",
-     "inkPct": 83.1,
+     "inkPct": 81.6,
      "inkBoxCss": [
       0,
       45,
@@ -980,7 +981,7 @@
       0
      ],
      "smallestFont": 16.3,
-     "labels": 209,
+     "labels": 204,
      "canvas": [
       0,
       45,
@@ -1002,11 +1003,11 @@
     "over": {
      "shotPx": "2880x1800",
      "bg": "#170f0a",
-     "inkPct": 9.1,
+     "inkPct": 8.9,
      "inkBoxCss": [
-      105,
+      89,
       77,
-      1240,
+      1260,
       622
      ],
      "edgeInkPx": [
@@ -1021,11 +1022,11 @@
     "board": {
      "shotPx": "2880x1800",
      "bg": "#170f0a",
-     "inkPct": 9.3,
+     "inkPct": 9.1,
      "inkBoxCss": [
-      105,
+      89,
       77,
-      1240,
+      1260,
       592
      ],
      "edgeInkPx": [
@@ -1041,7 +1042,7 @@
    "notes": [
     "env()=t:0px r:0px b:0px l:0px",
     "design=[960,540,\"landscape\",\"TS=1\"] canvas=[0,45,1440,810] areaPct=90 hudBottom=115",
-    "tierChip=GOLD BARISTA [0,0..0,0]",
+    "tierChip=GOLD BARISTA [314,63..484,97]",
     "board rows=4 card={\"l\":380,\"r\":1060,\"t\":237,\"b\":663,\"ox\":0,\"oy\":0}"
    ],
    "status": "FAIL",
