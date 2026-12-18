@@ -662,5 +662,5 @@ const VIEWPORTS = [
 
   console.log('HATALAR:', errors.length ? errors.join('\n  ') : 'yok');
   chrome.kill();
-  process.exit(0);
+  process.exit(errors.length ? 1 : 0);
 })().catch(e => { console.error('FAIL', e); chrome.kill(); process.exit(1); });
